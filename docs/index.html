@@ -104,7 +104,7 @@
 
 <header>
   <h1>跨境电商运营副驾驶</h1>
-  <p class="sub">选品评分 · 贡献利润测算 · 竞品变化监控 —— 同一套逻辑，命令行 / AI / 网页三个入口</p>
+  <p class="sub">选品评分 · 贡献利润测算 · 竞品变化监控 —— 同一套逻辑，命令行 / AI / 网页三个入口。在线静态版当前为空数据状态、不能抓取；平台佣金与支付费率是第三方整理，不是逐字段核对过的官方费率。</p>
   <div class="badges" id="badges"></div>
   <div id="topmode"></div>
 </header>
@@ -128,9 +128,9 @@
   <div class="grid two">
     <div class="card">
       <h2>输入</h2>
-      <p class="note">改任意一项，右侧实时重算。</p>
+      <p class="note">改任意一项，右侧实时重算。预填的采购价、包装成本、重量等成本数字只是示意默认值，不是真实商品或报价，请换成自己的数据。</p>
 
-      <label for="preset">载入示例商品</label>
+      <label for="preset">载入商品（仓库当前无商品数据）</label>
       <select id="preset"></select>
 
       <div class="row2">
@@ -194,8 +194,8 @@
     </p>
     <div class="cap">
       <strong>硬性淘汰优先于总分：</strong>出现禁限售 / 功效宣称风险，或贡献利润 ≤ 0，
-      <strong>直接出局，不等总分算完</strong>。看「美白牙贴」那行 —— 需求分和缺口分都是全场最高，
-      总分仍然是 0。合规不是扣点分，是一票否决。
+      <strong>直接出局，不等总分算完</strong>。合规不是扣点分，是一票否决。
+      当前在线静态版暂无评分数据；本地自行准备商品数据后才会显示评分。
     </div>
     <div class="tblwrap"><table id="stbl"></table></div>
     <p class="note" id="elimsum"></p>
@@ -204,7 +204,7 @@
   <div class="card">
     <h2>六项里只有一项是系统算的</h2>
     <p class="note">
-      <strong>贡献利润</strong>由系统按真实平台费率计算，是唯一客观项。
+      <strong>贡献利润</strong>由系统按配置费率计算：佣金与支付费率是第三方整理且 eBay 条目未定，退货率与物流是估算值，所以它不是经官方逐字段核实的客观值。
       另外四项（需求稳定性、竞争缺口、物流履约、内容展示）<strong>需要运营自己判断打分</strong>。
       这个工具的定位是<strong>把打分标准固定下来 ＋ 算准利润 ＋ 自动执行红线</strong>，
       不是替人做判断 —— 它是纪律工具，不是决策替代品。
@@ -236,7 +236,8 @@
 <!-- ── 选品工作台 ── -->
 <section id="tab-bench" class="hide">
   <div class="card">
-    <h2>① 从真实竞品里挑候选品</h2>
+    <h2>① 从自行准备的竞品快照里挑候选品</h2>
+    <p class="note">仓库与当前在线静态版的竞品数据均为空；快照须由使用者自行准备，或在本机生成。</p>
     <div id="bench_mode"></div>
     <div class="row2">
       <div><label for="bh_snap">选一份竞品快照</label><select id="bh_snap"></select></div>
@@ -256,8 +257,8 @@
         <input id="bh_fx" type="number" step="0.0001" value="7.1"></div>
     </div>
     <div class="cap">
-      <strong>⚠️ 币种必须换算。</strong>抓来的售价是平台当地货币，而成本模型以人民币计价
-      （采购价来自 1688、物流是国内货代报价）。两者直接相减会得出<strong>完全错误</strong>的结论 ——
+      <strong>⚠️ 币种必须换算。</strong>快照售价是平台当地货币，采购价等手填成本须先统一币种；
+      物流配置的币种未定，使用前必须核实并统一。币种未统一就直接相减会得出<strong>完全错误</strong>的结论 ——
       22.99 美元的品，若当成 22.99 元去减 42 元采购价，会被误判为亏本淘汰。
       <br><strong>这里的默认汇率是占位量级，不是实时汇率，请自行核实当日汇率后修改。</strong>
     </div>
@@ -301,7 +302,7 @@
   <div class="card">
     <h2>为什么不能直接比标价</h2>
     <p class="note">
-      <code>¥38/件 · MOQ 1000 · 不含税 · 不含运</code> 和
+      示意算例（不是真实报价）：<code>¥38/件 · MOQ 1000 · 不含税 · 不含运</code> 和
       <code>¥42/件 · MOQ 100 · 含税 · 含运</code> 哪个便宜？
       <strong>你只要 200 件时，前者根本买不到</strong>；就算买得到，加上税和国内运费后可能更贵。
     </p>
@@ -310,8 +311,8 @@
       <code>适用阶梯单价（按需含税）＋（国内运费 ＋ 打样费 ＋ 模具费）÷ 实际采购量</code>
     </p>
     <div class="cap">
-      <strong>本工具不抓取供货平台报价。</strong>实测 1688、阿里巴巴国际站、义乌购、DHgate
-      的价格全在登录墙或反爬后面（1688 正文只返回 97 字符，AliExpress 撞 Sign in 墙），
+      <strong>本工具不抓取供货平台报价。</strong>作者本地自述曾在 1688、阿里巴巴国际站、义乌购、DHgate
+      等站点遇到登录墙或访问限制（日期与证据未随仓，未核实的具体数字已删），
       而且 B2B 采购价大量是「面议」——<strong>那本来就是谈出来的，不是挂出来的</strong>。
       报价请人工录入，或从平台自己的导出文件导入。
     </div>
@@ -417,6 +418,7 @@
       架构复用自开源项目 <strong>xhs-content-workflow</strong>，从小红书内容场景迁移而来。
     </p>
     <div class="cap ok" id="listingmode"></div>
+    <p class="note">下方预填的产品名称（宠物伸缩牵引绳）、类目与卖点只是示意默认值，不是真实产品资料，请全部换成自己的内容。</p>
 
     <div class="grid two">
       <div>
@@ -476,7 +478,7 @@
 <!-- ── ① 抓取数据 ── -->
 <section id="tab-scrape">
   <div class="card">
-    <h2>抓取真实竞品数据</h2>
+    <h2>抓取竞品数据（仅本地服务可用）</h2>
     <div id="opsmode"></div>
 
     <div class="grid two">
@@ -495,9 +497,8 @@
           <option value="movers">飙升榜 Movers &amp; Shakers</option>
         </select>
         <div class="cap" style="margin-top:8px">
-          <strong>新手别只看热销榜。</strong>实测美国站办公用品热销榜前 68 名里，
-          <strong>76% 是大牌或 Amazon 自有品牌</strong>、62% 售价低于 $10 ——
-          那是已经被占住的位置，从这里选品等于挑最强的对手打。
+          <strong>新手别只看热销榜。</strong>作者本地历史自述曾观察到热销榜头部竞争较强，
+          但日期与证据未随仓，未核实的具体数字已删，不应据此下市场结论。
           <strong>新品榜</strong>看的是最近上架且卖得动的，缺口更可能还在；
           <strong>飙升榜</strong>看排名涨得最快的，适合抓短期趋势。
         </div>
@@ -574,7 +575,7 @@
     <h2>平台 / 市场 / 站点全部可自定义</h2>
     <p class="note">
       这三类清单<strong>不写在代码里</strong>，都是 <code>data/*.yaml</code> 配置文件。
-      在这里改完保存即刻生效，所有计算立刻用新配置，不需要重启、不需要动代码。
+      仅连接本地服务时才能在这里改完保存并即刻生效；静态模式不能保存配置。本地保存后所有计算立刻用新配置，不需要重启、不需要动代码。
     </p>
     <div id="cfg_mode"></div>
     <div class="row2">
@@ -617,22 +618,23 @@
       已内置 16 个平台：Amazon（标准 / 电子 / 服饰）、TikTok Shop（常规 / 新卖家）、
       独立站（Stripe / PayPal）、eBay、Walmart（常规 / 低费率类目）、Etsy、Temu、
       Shopee（本地 / 新加坡跨境 / 马来跨境）、Lazada。
-      <strong>佣金与支付费率是查公开费率表填的，来源链接写在文件头注释里；
-      退货率全部是估算占位值</strong>。
+      <strong>佣金与支付费率来自第三方整理的公开费率页（2026-09-10 与 2026-09-12 检索），
+      不是逐字段核对过的官方费率，eBay 条目的注释与配置值不一致、尚未定案；
+      退货率全部是估算占位值，无真实订单依据</strong>。使用前请查各平台官方后台。
     </p>
     <div class="cap">
-      ⚠️ <strong>含固定费的平台会被低估成本。</strong>eBay 每单 $0.30、Etsy 每单 $0.25 加每 listing $0.20 ——
-      本模型只算百分比费率，<strong>没有计入固定费</strong>，低客单价商品尤其要注意。
+      ⚠️ <strong>含固定费的平台会被低估成本。</strong>一些平台另有每单或每 listing 固定费，
+      本页未逐项核实其金额；本模型只算百分比费率，<strong>没有计入固定费</strong>，低客单价商品尤其要注意。
     </div>
 
     <h3 style="font-size:14.5px;margin:16px 0 4px">目的市场物流 <code>logistics_rates.yaml</code></h3>
     <pre style="margin:4px 0;padding:10px;background:var(--bg);border:1px solid var(--line);
       border-radius:6px;font:12px/1.55 ui-monospace,monospace;overflow-x:auto">你的市场代码:
-  base_fee: 15        # 首重基础费（元，必需）
-  rate_per_kg: 20     # 续重单价（元/kg，必需）</pre>
+  base_fee: 15        # 首重基础费（币种未定，必需）
+  rate_per_kg: 20     # 续重单价（币种未定/kg，必需）</pre>
     <p class="note">
-      已内置 10 个市场：US / EU / SEA / UK / JP / CA / AU / MX / BR / ME。
-      <strong>全部是估算占位值</strong> —— 货代报价一对一议价、不公开挂牌，
+      已内置 10 个市场的头程估算：US / EU / SEA / UK / JP / CA / AU / MX / BR / ME。
+      <strong>全部是估算占位值，未写币种、来源和日期，也没有单独的尾程费率表</strong> —— 货代报价一对一议价、不公开挂牌，
       找货代（4PX、云途、燕文、递四方等）要一份 rate card 后替换。
     </p>
 
@@ -641,12 +643,12 @@
       border-radius:6px;font:12px/1.55 ui-monospace,monospace;overflow-x:auto">站点代码:
   domain: www.amazon.xx
   currency: XXX
-  verified: false     # 是否实测抓取成功过（面板会标 ✓）
+  verified: false     # 配置标记：是否标为已验证（证据须自行留存，面板会标 ✓）
   enabled: true       # 改成 false 就不出现在抓取下拉里
   note: 备注</pre>
     <div class="cap">
       ⚠️ <strong>加站点不是只改这里就能抓。</strong>抓取工具（amzrank）也要支持该站点，
-      否则会报「页面没有榜单元素」。已内置 us / jp / uk / de 四个站可抓；
+      否则会报「页面没有榜单元素」。已配置 us / jp / uk / de 四个站，抓取仅本地服务可用、实际可用性取决于本地工具与站点条款；
       fr / it / es / ca / au 已列出但 <code>enabled: false</code>，
       因为<strong>需要先在抓取工具的 SITES 里补对应配置</strong>。
     </div>
@@ -669,11 +671,11 @@
     </p>
     <table style="min-width:0">
       <tr><td><strong>浏览器本地</strong><br><span class="badge g">默认可用</span></td>
-          <td class="ttl">存在浏览器 <code>localStorage</code> 里，只在这台机器这个浏览器中。
-          清缓存会丢，不同设备不同步，Claude 和任何人都读不到。适合临时对比结果。</td></tr>
+          <td class="ttl">存在浏览器 <code>localStorage</code> 里，只在本浏览器中，本面板不上传、不同步；
+          清浏览器数据即丢失。适合临时对比结果。</td></tr>
       <tr><td><strong>本机文件</strong><br><span class="badge" id="badge_local">需本地服务</span></td>
-          <td class="ttl">抓取结果写成 <code>data/real/*.csv</code> 与本地 SQLite
-          （<code>data/history.db</code>），完全在你机器上。这是主力方式。</td></tr>
+          <td class="ttl">仓库当前未附带 <code>data/real/</code> 或 <code>data/history.db</code>；
+          本地运行并自行生成后，快照与本地 SQLite 才写在你机器上。在线静态版无快照可推送。</td></tr>
       <tr><td><strong>自建数据库</strong><br><span class="badge y">需自行接入</span></td>
           <td class="ttl">见下方说明。要用支持浏览器直连的数据库（如 Supabase），
           或让本地服务代写。<strong>凭据只存在你本地，不进仓库。</strong></td></tr>
@@ -705,6 +707,7 @@
       <button id="db_test" class="btn ghost">测试连接</button>
       <button id="db_push" class="btn">推送当前快照</button>
     </div>
+    <p class="note">仓库未附带 <code>data/real/</code>、竞品快照或 <code>data/history.db</code>，在线无快照可推送；静态模式下数据库配置保存与推送已禁用，本地服务连接且已有自备快照时才可用。</p>
     <p class="note" id="db_status"></p>
     <div class="cap">
       <strong>凭据风险请自行判断：</strong>key 存在浏览器 localStorage 里，
@@ -719,37 +722,38 @@
   <div class="card">
     <h2>数据真实性分三类</h2>
     <table style="min-width:0">
-      <tr><td><span class="badge g">真实公开数据</span></td>
-          <td class="ttl">平台佣金、支付手续费率。来源链接与查询日期写在 <code>data/platforms.yaml</code> 文件头注释里。
-          例如 TikTok Shop 美区 referral fee 为 6%，<strong>已包含支付处理费，无单独交易手续费</strong>。</td></tr>
+      <tr><td><span class="badge y">第三方整理费率</span></td>
+          <td class="ttl">平台佣金、支付手续费率来自第三方整理的公开费率页，来源链接按平台分组写在
+          <code>data/platforms.yaml</code> 文件头注释里，检索日期为 2026-09-10 与 2026-09-12；
+          这不是逐字段核对过的官方费率，eBay 条目的注释与配置值不一致、尚未定案，TikTok Shop 等具体费率使用前须查官方后台。</td></tr>
       <tr><td><span class="badge y">估算占位值</span></td>
-          <td class="ttl">退货率（平台不公布，只能用自己店铺历史订单统计）、头程物流费率（货代一对一报价，不公开挂牌）。
-          这两项换成真实数字<strong>不需要改任何代码</strong>。</td></tr>
-      <tr><td><span class="badge r">训练用虚构</span></td>
-          <td class="ttl">示例商品清单、演示用竞品快照（URL 为不可路由占位域名）。
-          保留它们是为了让测试与演示<strong>不依赖网络</strong>。</td></tr>
+          <td class="ttl">退货率是估算值、无真实订单依据；物流只有 10 个市场的头程估算占位值，
+          未写币种、来源和日期，也没有单独的尾程费率表。这两项换成自己的核实数字<strong>不需要改任何代码</strong>。</td></tr>
+      <tr><td><span class="badge r">当前为空</span></td>
+          <td class="ttl">仓库当前不附带商品、竞品快照、<code>data/real/</code> 或历史快照数据库；
+          <code>data/products.csv</code> 与 <code>data/suppliers.csv</code> 只有表头、是空模板，输入须由使用者自行准备或在本机生成。</td></tr>
     </table>
     <div class="cap">
-      用于任何真实经营决策前，请把后两类全部换成自己的真实数据。
-      平台费率会变，请以官方费率页为准。
+      用于任何真实经营决策前，请把估算值换成自己的核实数据，并自行准备商品与竞品输入。
+      平台费率会变，请以各平台官方后台为准；eBay 与物流币种核实前不得引用。
     </div>
   </div>
 
   <div class="card">
     <h2>踩过的一个分析陷阱</h2>
     <p class="note">
-      第一次用真实数据做对比时，系统报出 <strong>38 条「新品上榜」——全是假的</strong>。
-      原因是两次抓取的页数不同：前一次抓 1 页（前 30 名），后一次抓 2 页（前 88 名），
-      第 31–88 名的商品在前一份快照里根本不存在，自然全被判成新出现。
+      作者本地历史自述（日期与证据未随仓，当前仓库数据为空、不能据此复现，未核实的具体数字已删）：
+      两次快照页数不同时，范围外多出来的商品曾被误报为「新品上榜」——
+      它们在前一份快照的覆盖范围里根本不存在，自然会被判成新出现。
       <strong>工具没算错，是对比方法错了。</strong>
     </p>
     <p class="note" style="margin-top:8px">
       修法：自动只在两份快照<strong>共同覆盖的排名区间</strong>内比对，
-      范围不一致就在报告顶部警告。修完重跑同一组数据，38 条假新品全部消失，只剩 1 条真实降价。
+      范围不一致就在报告顶部警告。
     </p>
     <div class="cap">
       <strong>数据工具最危险的不是算错，是算出一个看起来合理的错误结论。</strong>
-      38 条新品上榜如果没多想，写进周报就是一个完全错误的市场判断。
+      假新品如果没多想，写进周报就是一个完全错误的市场判断。
     </div>
   </div>
 
@@ -758,7 +762,7 @@
     <table style="min-width:0">
       <tr><td><strong>命令行</strong></td><td class="ttl"><code>python cli.py score-products</code> / <code>profit</code> / <code>monitor</code> / <code>ingest</code>。全部离线运行，无需账号与 API Key。</td></tr>
       <tr><td><strong>AI 助手</strong></td><td class="ttl">MCP Server 暴露 6 个工具，含审批分级：4 个只读；起草 Listing 需人工审核；<strong>改价工具禁止自动执行 —— 函数里根本没有调用店铺 API 的代码</strong>。</td></tr>
-      <tr><td><strong>网页</strong></td><td class="ttl">本页面。计算公式由 Python 端移植，页面加载时会自动校验与 Python 结果一致（见页脚）。</td></tr>
+      <tr><td><strong>网页</strong></td><td class="ttl">本页面。计算公式由 Python 端移植；有可校验的商品数据时页面会校验与 Python 结果是否一致，空数据时未校验（见页脚）。</td></tr>
     </table>
     <p class="note" style="margin-top:10px">
       本项目<strong>不做</strong>自动改价、自动上架、自动投放广告、自动发送客户或达人消息 ——
@@ -828,13 +832,16 @@ const esc = s => String(s==null?"":s).replace(/[&<>"]/g, c =>
 
 /* ───── 顶部标注 ───── */
 function renderBadges(){
-  const real = D.mode === "real" && D.competitors_real && D.competitors_real.length;
+  const comps = ((D.mode === "real" && D.competitors_real && D.competitors_real.length)
+    ? D.competitors_real : D.competitors_demo) || [];
+  const prods = D.products || [];
   $("badges").innerHTML =
-    '<span class="badge g">费率：真实公开数据</span>' +
-    '<span class="badge y">退货率/物流：估算占位</span>' +
-    '<span class="badge r">商品清单：训练用虚构</span>' +
-    (real ? '<span class="badge g">竞品：真实抓取 '+D.competitors_real.length+' 条</span>'
-          : '<span class="badge r">竞品：演示用虚构</span>');
+    '<span class="badge y">费率：第三方整理，eBay 未定</span>' +
+    '<span class="badge y">退货/物流：估算，物流无币种日期尾程</span>' +
+    (prods.length ? '<span class="badge">商品：自备/本地 '+prods.length+' 条</span>'
+                  : '<span class="badge r">商品：空</span>') +
+    (comps.length ? '<span class="badge">竞品：快照 '+comps.length+' 条</span>'
+                  : '<span class="badge r">竞品：空</span>');
 }
 
 /* ───── Tab 1 计算器 ───── */
@@ -849,8 +856,7 @@ function initCalc(){
   $("cat").innerHTML = cats.map(c=>`<option value="${c}">${c}</option>`).join("");
   $("cat").value = "home_organization";
 
-  $("preset").innerHTML = '<option value="">— 手动输入 —</option>' +
-    D.products.map((p,i)=>`<option value="${i}">${esc(p.sku)} ${esc(p.name)}</option>`).join("");
+  initCalcPresets();
 
   $("preset").addEventListener("change", e=>{
     const i = e.target.value;
@@ -914,8 +920,8 @@ function renderCalc(){
   const cfg = D.platforms[$("plat").value];
   let extra = "";
   if (cfg.payment_fee_rate === 0 && $("plat").value.indexOf("tiktok") === 0){
-    extra = `<div class="cap ok"><strong>支付手续费为 0 不是 bug。</strong>
-      TikTok Shop 美区的 6% referral fee 已包含支付处理费，没有单独的交易手续费 —— 这是真实费率。</div>`;
+    extra = `<div class="cap"><strong>当前配置的支付手续费为 0。</strong>
+      平台佣金与支付费率来自第三方整理，未逐字段按官方口径核实；使用前请查目标平台官方后台。</div>`;
   }
   if (neg){
     extra += `<div class="cap"><strong>这个价格做不了。</strong>
@@ -933,7 +939,14 @@ function renderCalc(){
 
 /* ───── Tab 2 评分 ───── */
 function renderScore(){
-  const rows = D.scores[$("sscen").value];
+  const rows = (D.scores && D.scores[$("sscen").value]) || [];
+  if (!rows.length){
+    $("stbl").innerHTML = "";
+    $("elimsum").innerHTML = LOCAL
+      ? "暂无评分数据 —— 请在本机自行准备商品数据后再评分。"
+      : "暂无评分数据 —— 当前在线静态版为空且不能抓取；请在本机自行准备商品数据或生成快照后再评分。";
+    return;
+  }
   const max = 100;
   let html = `<thead><tr><th>SKU</th><th>名称</th><th class="num">总分</th>
     <th>分布</th><th class="num">需求25</th><th class="num">缺口20</th><th class="num">利润20</th>
@@ -973,19 +986,20 @@ function renderComp(){
   if (!comps.length){
     $("compsrc").textContent = "暂无数据";
     $("compsrc").className = "badge";
-    $("compnote").innerHTML = "还没有竞品数据 —— 先去 <strong>「① 抓取数据」</strong>抓一份。";
+    $("compnote").innerHTML = LOCAL
+      ? "还没有竞品数据 —— 请在本机自行准备快照，或去 <strong>「① 抓取数据」</strong>在本地生成一份。"
+      : "暂无竞品数据 —— 在线静态版为空且不能抓取；请在本机自行准备或生成快照。";
     $("warnbox").innerHTML = "";
-    $("changes").innerHTML = '<p class="note">抓到第一份数据后，这里会显示竞品快照；'
-      + '<strong>第二天同参数再抓一次</strong>，才会出现变化日报。</p>';
+    $("changes").innerHTML = LOCAL
+      ? '<p class="note">本地准备好第一份快照后，这里会显示竞品快照；有同范围的第二份快照后才会出现变化日报。</p>'
+      : '<p class="note">在线静态版无竞品快照可显示，也无变化日报。</p>';
     $("ctbl").innerHTML = "";
     return;
   }
 
-  $("compsrc").textContent = useReal ? "真实抓取数据" : "演示用虚构数据";
-  $("compsrc").className = "badge " + (useReal ? "g" : "r");
-  $("compnote").innerHTML = useReal
-    ? "自有工具抓取的亚马逊公开 Best Sellers 榜单页，页面间隔 3 秒。促销字段标为 <code>unknown</code> —— 榜单页不含促销信息，<strong>不能留空冒充「无促销」</strong>。"
-    : "URL 为 <code>example-shop.local</code> 不可路由占位域名。保留虚构数据是为了让演示与测试不依赖网络。";
+  $("compsrc").textContent = useReal ? "自备/本地快照数据" : "数据文件中的快照";
+  $("compsrc").className = "badge";
+  $("compnote").innerHTML = "当前显示的快照来源与日期以快照本身为准；仓库当前未附带竞品快照。促销字段如为 <code>unknown</code>，表示未知，<strong>不能当作「无促销」</strong>。";
 
   $("warnbox").innerHTML = ch.warning
     ? `<div class="cap"><strong>⚠ ${esc(ch.warning)}</strong></div>` : "";
@@ -1029,7 +1043,7 @@ function selfCheck(){
       scenario:"standard", price:p.planned_price,
     });
     if (r.error) return;
-    const expected = D.scores.standard.find(s=>s.sku===p.sku);
+    const expected = ((D.scores && D.scores.standard) || []).find(s=>s.sku===p.sku);
     if (!expected || expected.eliminated) return;
     checked++;
     if (Math.abs(profitScore(r.margin) - expected.profit) > 0.01){
@@ -1038,6 +1052,8 @@ function selfCheck(){
   });
   $("selfcheck").innerHTML = bad.length
     ? `<div class="cap"><strong>⚠ 计算一致性校验失败：</strong>${bad.join("、")}</div>`
+    : !checked
+    ? `<div class="cap"><strong>未校验</strong> —— 无可校验的商品数据（checked=0），不能称计算一致性校验通过。</div>`
     : `<div class="cap ok"><strong>✓ 计算一致性校验通过</strong> ——
         页面 JS 对 ${checked} 个商品算出的贡献利润分，与 Python 端 <code>src/calculator.py</code> 的结果完全一致。
         <strong>同一套公式两处实现，这个校验防的是两边算出不同答案。</strong></div>`;
@@ -1080,7 +1096,7 @@ function renderBenchMode(){
   $("bench_mode").innerHTML = LOCAL
     ? `<div class="cap ok"><strong>本地服务已连接</strong> —— 可读写 <code>data/products.csv</code>（每次保存前自动备份）。</div>`
     : `<div class="cap"><strong>选品工作台需要本地服务。</strong>
-        它要读真实快照、写 <code>products.csv</code>，网页自己做不到。
+        它要读自行准备或本地生成的快照、写 <code>products.csv</code>，静态网页自己做不到。
         在项目目录运行 <code>python serve.py --open</code>，用它打开的地址访问面板。</div>`;
   ["bh_load","bh_add","bh_save","bh_reload","bh_demo"].forEach(id=>{
     if ($(id)) $(id).disabled = !LOCAL; });
@@ -1097,11 +1113,11 @@ async function benchRefreshSnaps(){
     const list = real.length ? real : (r.snapshots||[]);
     if (!list.length){
       $("bh_snap").innerHTML = `<option value="">（还没有竞品快照）</option>`;
-      $("bh_status").innerHTML = "还没有竞品快照 —— 先去 <strong>「① 抓取数据」</strong>抓一份。";
+      $("bh_status").innerHTML = "还没有竞品快照 —— 请在本机自行准备，或去 <strong>「① 抓取数据」</strong>在本地生成一份。";
       return 0;
     }
     $("bh_snap").innerHTML = list.map(s=>
-      `<option value="${esc(s.path)}">${esc(s.name)} · ${s.rows} 行${s.real?" · 真实":""}</option>`).join("");
+      `<option value="${esc(s.path)}">${esc(s.name)} · ${s.rows} 行</option>`).join("");
     if (keep && list.some(s=>s.path === keep)) $("bh_snap").value = keep;
     return list.length;
   }catch(e){ return 0; }
@@ -1124,7 +1140,7 @@ async function benchLoadSnap(){
   try{
     const r = await api("/api/snapshot-rows", {snapshot: $("bh_snap").value});
     BENCH.snapRows = r.rows || [];
-    $("bh_status").innerHTML = `已加载 <strong>${r.count}</strong> 行真实竞品数据。勾选你想做的品。`;
+    $("bh_status").innerHTML = `已加载 <strong>${r.count}</strong> 行竞品快照数据。勾选你想做的品。`;
     const nHeavy = BENCH.snapRows.filter(c=>c._heavy).length;
     if (nHeavy) $("bh_status").innerHTML +=
       `<br><strong style="color:var(--warn)">⚠ 其中 ${nHeavy} 个是重货（≥2kg）</strong>，`
@@ -1221,7 +1237,7 @@ function benchFillDemo(){
   //
   // ⚠️ 重量是这里最危险的一个字段。以前无脑填 0.5kg，结果 40 磅（18kg）的猫砂
   // 被按 0.5kg 算物流费（¥375 → ¥25），评分显示「通过」——
-  // 但按真实重量它是必然亏损的。现在优先用标题里解析出来的真实重量。
+  // 但按标题解析重量可能亏损。现在优先用标题里解析出来的重量，仍须人工核实。
   let guessedWeight = 0, parsedWeight = 0, heavy = [];
   BENCH.editRows.forEach(r=>{
     const p = parseFloat(r.planned_price) || 20;
@@ -1241,11 +1257,11 @@ function benchFillDemo(){
 
   let msg = "<strong>已填入示例数值 —— 这些不是真实数据</strong>，只为让你先把流程跑通。";
   if (parsedWeight) msg += `<br>其中 <strong>${parsedWeight}</strong> 个品的重量是`
-    + `<strong>从标题里解析出来的真实值</strong>（比如 <code>40 lb</code> → 18.1kg），`
+    + `<strong>从标题里解析出来的值（须人工核实）</strong>（比如 <code>40 lb</code> → 18.1kg），`
     + `比瞎填靠谱，但仍需核实 —— 标题里的 oz 有时是容量不是重量。`;
   if (guessedWeight) msg += `<br><strong style="color:var(--warn)">⚠ 有 ${guessedWeight} 个品`
     + `的重量解析不出来，被填成占位值 0.5kg。</strong>重量直接决定物流费，`
-    + `<strong>不改成真实值，评分结果不作数。</strong>`;
+    + `<strong>不改成核实后的实际值，评分结果不作数。</strong>`;
   if (heavy.length) msg += `<br><strong style="color:var(--warn)">⚠ 重货预警：`
     + `${esc(heavy.join("、"))} 超过 2kg。</strong>跨境头程按公斤计费，`
     + `重货的运费经常吃掉全部利润空间 —— 先去「⑥ 定价计算器」看看保本价是多少。`;
@@ -1297,7 +1313,12 @@ async function benchScore(){
 }
 
 function initCalcPresets(){
-  if (!D || !D.products) return;
+  if (!D || !D.products || !D.products.length){
+    $("preset").innerHTML = '<option value="">（暂无商品数据，请手动输入）</option>';
+    $("preset").disabled = true;
+    return;
+  }
+  $("preset").disabled = false;
   $("preset").innerHTML = '<option value="">— 手动输入 —</option>' +
     D.products.map((p,i)=>`<option value="${i}">${esc(p.sku)} ${esc(p.name)}</option>`).join("");
 }
@@ -1339,7 +1360,7 @@ function renderSrcMode(){
   $("src_mode").innerHTML = LOCAL
     ? `<div class="cap ok"><strong>本地服务已连接</strong> —— 报价存在 <code>data/suppliers.csv</code>（保存前自动备份）。</div>`
     : `<div class="cap"><strong>比价需要本地服务</strong>才能读写报价库与写回采购价。
-        不过<strong>算法本身在本页就能跑</strong> —— 下面录入的报价会在浏览器里直接算，
+        有候选品时<strong>算法本身在本页就能跑</strong> —— 下面录入的报价会在浏览器里直接算，
         只是不落盘、也不能写回 <code>products.csv</code>。</div>`;
   ["src_save","src_apply"].forEach(id=>{ if($(id)) $(id).disabled = !LOCAL; });
 }
@@ -1355,11 +1376,14 @@ async function refreshSrcSkus(){
     rows = (D && D.products) ? D.products : [];
   }
   if (!rows.length){
-    $("src_sku").innerHTML = `<option value="">（还没有候选品）</option>`;
-    $("src_status").innerHTML = "还没有候选品 —— 先去 <strong>「③ 选品工作台」</strong>"
-      + "从抓到的竞品里挑几个加入候选并保存，这里才有东西可比价。";
+    $("src_sku").innerHTML = `<option value="">（暂无候选品）</option>`;
+    $("src_sku").disabled = true;
+    $("src_status").innerHTML = LOCAL
+      ? "还没有候选品 —— 请在本机自行准备商品数据，或在 <strong>「③ 选品工作台」</strong>加入候选并保存。"
+      : "暂无候选品 —— 在线静态版为空且不能抓取；请在本机自行准备商品数据后再比价。";
     return 0;
   }
+  $("src_sku").disabled = false;
   $("src_sku").innerHTML = rows.map(r=>
     `<option value="${esc(r.sku)}">${esc(r.sku)} · ${esc(r.name)}</option>`).join("");
   if (keep && rows.some(r=>r.sku === keep)) $("src_sku").value = keep;
@@ -1382,26 +1406,11 @@ async function srcInit(){
                        "拼多多","淘宝","速卖通","线下档口","展会","工厂直联","其他"];
       SRC.quotes = [];
       await refreshSrcSkus();
-      if (!SRC.quotes.length) srcSeedDemo();
     }
     renderQuotes();
   }catch(e){ $("src_status").textContent = "初始化失败：" + e.message; }
 }
 
-function srcSeedDemo(){
-  const sku = $("src_sku").value || "DEMO";
-  SRC.quotes = [
-    {sku, platform:"1688", supplier:"示例工厂", unit_price:12.5, moq:1000, tiers:"1000:12.5;3000:11.2",
-     tax_included:false, freight_included:false, domestic_freight:2600, sample_fee:0, mold_fee:800,
-     lead_days:18, quoted_date:"2026-09-12", notes:"示例"},
-    {sku, platform:"1688", supplier:"示例贸易商", unit_price:16.0, moq:100, tiers:"",
-     tax_included:true, freight_included:false, domestic_freight:180, sample_fee:0, mold_fee:0,
-     lead_days:5, quoted_date:"2026-09-12", notes:"示例"},
-    {sku, platform:"义乌购", supplier:"示例档口", unit_price:14.5, moq:200, tiers:"",
-     tax_included:false, freight_included:true, domestic_freight:0, sample_fee:0, mold_fee:0,
-     lead_days:3, quoted_date:"2026-09-12", notes:"示例"},
-  ];
-}
 
 function currentSkuQuotes(){
   const sku = $("src_sku").value;
@@ -1410,6 +1419,10 @@ function currentSkuQuotes(){
 
 function renderQuotes(){
   const sku = $("src_sku").value;
+  if (!sku){
+    $("src_tbl").innerHTML = `<tbody><tr><td class="note">暂无候选品，无报价可显示。</td></tr></tbody>`;
+    return;
+  }
   const rows = SRC.quotes.map((q,i)=>({q,i})).filter(x=>x.q.sku === sku);
   if (!rows.length){
     $("src_tbl").innerHTML = `<tbody><tr><td class="note">还没有 ${esc(sku)} 的报价，点「＋ 加一条报价」开始。</td></tr></tbody>`;
@@ -1733,15 +1746,15 @@ function renderModeBanner(){
   const on = !!LOCAL;
   $("topmode").innerHTML = on
     ? `<div class="cap ok" style="margin:10px 0 0"><strong>完整模式</strong> —— 本地服务已连接，抓取 / 工作流 / 快照入库全部可用。</div>`
-    : `<div class="cap" style="margin:10px 0 0"><strong>只读演示模式</strong> ——
-        定价计算器、选品评分、文案 Prompt 生成、浏览器存储都能正常用；
-        抓取与工作流需要在本机跑 <code>python serve.py</code>
+    : `<div class="cap" style="margin:10px 0 0"><strong>在线静态模式（当前空数据）</strong> ——
+        定价手填计算、文案 Prompt 生成、浏览器 localStorage 可用；评分、竞品与选品为空，
+        抓取、配置保存与快照推送不可用。完整链路需要在本机跑 <code>python serve.py</code>
         并访问它打开的地址（<a href="https://github.com/FuzzyLogic112/crossborder-ops-copilot#readme" target="_blank" rel="noopener">说明</a>）。</div>`;
   const scrape = on && LOCAL.health.capabilities.scrape;
 
   $("listingmode").className = "cap ok";
   $("listingmode").innerHTML = on
-    ? "<strong>本地服务已连接</strong> —— Prompt 由服务端按 <code>skills/listing/</code> 的真实模板拼装。"
+    ? "<strong>本地服务已连接</strong> —— Prompt 由服务端按 <code>skills/listing/</code> 的模板拼装。"
     : "<strong>只读模式</strong> —— Prompt 用页面内置的模板骨架拼装，内容一致但不含模板全文。"
       + "<strong>这一页在线上版也完全可用</strong>：生成的 Prompt 复制走，粘到你自己的 AI 工具里就能跑。";
 
@@ -1750,10 +1763,10 @@ function renderModeBanner(){
       + (scrape ? "抓取能力可用。" : "<strong>但找不到 amzrank.py</strong>，抓取不可用 —— 把抓取脚本放到 <code>../amzrank-stage/scraper/</code> 下。")
       + "</div>"
     : (isRemote()
-      ? `<div class="cap"><strong>这是线上只读演示版，抓取等写操作在这里不可用。</strong><br>
+      ? `<div class="cap"><strong>这是线上静态版（当前空数据），抓取等写操作在这里不可用。</strong><br>
         两道浏览器安全墙挡着：① 同源策略不允许网页直接抓取电商平台页面；
         ② 本页是 HTTPS，浏览器会拦掉它对 <code>http://127.0.0.1</code> 的请求
-        （Private Network Access 限制，实测报 <code>ERR_BLOCKED_BY_CLIENT</code>）。
+        （Private Network Access 限制，浏览器可能报 <code>ERR_BLOCKED_BY_CLIENT</code>）。
         <br><br><strong>要跑完整链路，请 clone 仓库后在本机运行：</strong><br>
         <code>python serve.py --open</code><br>
         然后访问它打开的 <code>http://127.0.0.1:8911</code> —— <strong>不是刷新本页</strong>，
@@ -1766,7 +1779,9 @@ function renderModeBanner(){
   renderSrcMode();
   renderCfgMode();
   const dis = !on;
-  ["sc_run","mo_run","wf_run"].forEach(id=>{ if($(id)) $(id).disabled = dis; });
+  ["sc_run","mo_run","wf_run","db_push","db_save","cfg_save","cfg_reload","cfg_tpl",
+   "src_save","src_apply","bh_load","bh_add","bh_save","bh_reload","bh_demo"]
+    .forEach(id=>{ if($(id)) $(id).disabled = dis; });
   if ($("sc_run")) $("sc_run").disabled = !scrape;
   const bl = $("badge_local");
   if (bl){ bl.textContent = on ? "已连接" : "需本地服务"; bl.className = "badge " + (on?"g":"y"); }
@@ -1774,13 +1789,13 @@ function renderModeBanner(){
   if (on){
     const h = LOCAL.health;
     // 默认选中已验证类目**最多**的站点。
-    // 不能用「字母序第一个有验证项的站」—— 那样 de（2 项）会盖过 us（20 项）。
+    // 不能用「字母序第一个有验证项的站」—— 那样可能选中配置标记较少的站。
     const ver0 = h.verified_categories || {};
     const nVer = s => (ver0[s]||[]).length;
     const preferred = [...h.allowed_sites].sort((a,b)=>nVer(b)-nVer(a))[0] || h.allowed_sites[0];
     $("sc_site").innerHTML = h.allowed_sites.map(s=>
       `<option value="${s}"${s===preferred?" selected":""}>`
-      + `${s}${nVer(s)?` ✓ ${nVer(s)} 个已验证类目`:" （无已验证类目）"}</option>`).join("");
+      + `${s}${nVer(s)?` ✓ ${nVer(s)} 个配置标为已验证类目`:" （无配置标为已验证类目）"}</option>`).join("");
     renderCatList();
   } else {
     $("sc_site").innerHTML = "<option>us</option>";
@@ -1794,13 +1809,13 @@ function renderCatList(){
   const site = $("sc_site").value;
   const choices = (LOCAL.health.category_choices||{})[site] || [];
   $("catlist").innerHTML = choices.map(c=>{
-    const tag = c.known_bad ? "该站抓不到" : (c.verified ? "已验证" : "未验证");
+    const tag = c.known_bad ? "配置标为抓不到" : (c.verified ? "配置标为已验证" : "未验证");
     return `<option value="${esc(c.zh)}">${esc(c.slug)} · ${tag}</option>`;
   }).join("");
   const okN = choices.filter(c=>c.verified).length;
   $("sc_hint").innerHTML =
     `直接填<strong>中文名</strong>就行（如「家居厨房」），也可以填 slug。`
-    + `本站对照表 ${choices.length} 项，其中 <strong>${okN}</strong> 项实测可用。<br>`
+    + `本站对照表 ${choices.length} 项，其中 <strong>${okN}</strong> 项在配置中标为已验证（证据未随仓）。<br>`
     + `要加类目：在「配置」页改 <code>category_aliases.yaml</code>。` + esc(LOCAL.health.slug_hint||"");
   resolveCat();
 }
@@ -1824,8 +1839,8 @@ async function resolveCat(){
       return;
     }
     const arrow = r.zh ? `${esc(r.zh)} → <code>${esc(r.slug)}</code>` : `<code>${esc(r.slug)}</code>`;
-    const badge = r.known_bad ? `<span style="color:var(--warn)">✗ 该站实测抓不到</span>`
-                : r.verified ? `<span style="color:var(--ok,#2a7)">✓ 已验证</span>`
+    const badge = r.known_bad ? `<span style="color:var(--warn)">✗ 配置标为抓不到</span>`
+                : r.verified ? `<span style="color:var(--ok,#2a7)">✓ 配置标为已验证</span>`
                 : `<span style="color:var(--warn)">未验证</span>`;
     box.innerHTML = `实际抓取：${arrow} ${badge}`
       + (r.warning ? `<br><span style="color:var(--warn)">⚠ ${esc(r.warning)}</span>` : "");
@@ -1864,7 +1879,7 @@ async function genListing(){
     if (LOCAL){
       const r = await api("/api/listing-prompt", {layer, payload});
       prompt = r.prompt;
-      $("lp_status").innerHTML = `已用服务端真实模板生成（${prompt.length} 字符）。<strong>本面板不调用任何 LLM、不需要 API Key。</strong>`;
+      $("lp_status").innerHTML = `已用服务端模板生成（${prompt.length} 字符）。<strong>本面板不调用任何 LLM、不需要 API Key。</strong>`;
     } else {
       prompt = FALLBACK_LAYER[layer] + "\n\n---\n\n## 本次输入\n\n```json\n"
              + JSON.stringify(payload, null, 2) + "\n```\n";
@@ -1934,7 +1949,7 @@ async function loadSnapshots(){
     const r = await api("/api/snapshots");
     SNAPS = r.snapshots || [];
     const opts = SNAPS.map(s=>
-      `<option value="${esc(s.path)}">${esc(s.name)} · ${s.rows} 行${s.real?" · 真实":""}</option>`).join("");
+      `<option value="${esc(s.path)}">${esc(s.name)} · ${s.rows} 行</option>`).join("");
     ["mo_a","mo_b","wf_input"].forEach(id=>{ if ($(id)) $(id).innerHTML = opts; });
     if (SNAPS.length > 1) $("mo_b").selectedIndex = SNAPS.length - 1;
   }catch(e){ /* 忽略 */ }
@@ -2002,7 +2017,8 @@ function renderStore(){
   $("ls_status").innerHTML = !avail
     ? "<strong>这个浏览器不可用本地存储</strong>（隐私模式或已禁用站点数据）。"
     : arr.length ? `已存 <strong>${arr.length}</strong> 条对比结果，约 ${(JSON.stringify(arr).length/1024).toFixed(1)} KB。`
-      : "还没存任何东西。到「抓取与工作流」页做一次对比后点「把结果存到浏览器」。";
+      : LOCAL ? "还没存任何东西。本地做一次快照对比后可点「把结果存到浏览器」。"
+              : "还没存任何东西。在线静态版无快照可对比；localStorage 只保存在本浏览器、不上传不同步，清浏览器数据即丢失。";
 
   $("ls_list").innerHTML = arr.length
     ? `<div class="tblwrap"><table><thead><tr><th>时间</th><th>基准</th><th>对比</th><th class="num">变化</th></tr></thead><tbody>`
