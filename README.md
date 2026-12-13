@@ -35,14 +35,18 @@
 ```bash
 git clone https://github.com/FuzzyLogic112/crossborder-ops-copilot
 cd crossborder-ops-copilot
-pip install pandas openpyxl pytest pyyaml
+pip install pandas openpyxl pyyaml
 python serve.py --open        # 打开 http://127.0.0.1:8911
 ```
 
 ## 安装
 
 ```bash
-pip install pandas openpyxl pytest pyyaml mcp anyio pytest-anyio
+# 运行依赖（pandas 仅 CLI 需要；mcp / anyio 供 MCP Server）
+pip install pandas openpyxl pyyaml mcp anyio
+
+# 测试依赖（版本锁定，不含 pandas）
+python -m pip install -r requirements-test.txt
 
 # 仅前置采集公开竞品数据时需要
 pip install playwright
@@ -81,7 +85,7 @@ python mcp_server/server.py
 python -m pytest -q
 ```
 
-测试静态清点（2026-12-12）：`tests/` 下 10 个 `test_*.py` 文件、114 个 `test_` 函数、无 `Test*` 类；其中 2 个函数使用 `pytest.mark.parametrize`，分别展开为 6 组和 5 组参数，因此按定义静态展开为 123 个用例。这是源码定义清点，不是本次运行或通过结果；仓库目前没有 CI。
+测试验证（2026-12-13）：`tests/` 下 10 个 `test_*.py` 文件；本地 Linux、Python 3.12.3 收集 123 个用例，123 passed（0 failed / skipped / errors），[GitHub Actions 首跑 Tests #1](https://github.com/FuzzyLogic112/crossborder-ops-copilot/actions/runs/49069531489) 亦为 123 passed in 2.23s。CI 在 push 到 `main` 或提交 pull request 时，于 Ubuntu、Python 3.12 下从仓库根目录运行 `python -m pytest -q`；上述为该日期的验证结果，后续状态以 Actions 为准。
 
 ## MCP 工具
 
@@ -106,7 +110,7 @@ crossborder-ops-copilot/
   adapters/          数据源适配层（amzrank -> 标准竞品快照格式）
   skills/            4 个运营 SOP
   （reports/ 等输出目录由运行生成，仓库当前不附带）
-  tests/             计算、淘汰、导入、MCP、适配层、标题解析、空环境等测试定义
+  tests/             计算、淘汰、导入、MCP、适配层、标题解析、空环境等测试
   cli.py             命令行入口
 ```
 

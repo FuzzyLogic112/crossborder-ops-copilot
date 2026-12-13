@@ -71,7 +71,7 @@
 ```bash
 git clone <this-repo>
 cd crossborder-ops-copilot
-pip install pandas openpyxl pytest pyyaml
+pip install pandas openpyxl pyyaml
 ```
 
 想用 MCP（用法 3️⃣）再额外装：
@@ -80,13 +80,14 @@ pip install pandas openpyxl pytest pyyaml
 pip install mcp anyio
 ```
 
-验证装好了：
+验证测试（测试依赖版本锁定，不含仅 CLI 需要的 pandas）：
 
 ```bash
+python -m pip install -r requirements-test.txt
 python -m pytest -q
 ```
 
-仓库目前没有 CI，本文不承诺测试通过数；测试按定义静态展开为 123 个用例（清点见 README），静态定义不等于运行通过，请以本机实际运行结果为准。**核心评分、利润、比对与报告命令设计为离线运行，不需要注册任何账号、不需要 API Key**；前置采集公开榜单时需要联网，涉及商品/竞品的命令须先自备数据。
+2026-12-13 本地 Linux、Python 3.12.3 与 [GitHub Actions 首跑 Tests #1](https://github.com/FuzzyLogic112/crossborder-ops-copilot/actions/runs/49069531489) 均为 123 passed；CI 在 push 到 `main` 或提交 pull request 时，于 Ubuntu、Python 3.12 下从仓库根目录运行 `python -m pytest -q`，后续状态以 Actions 为准。**核心评分、利润、比对与报告命令设计为离线运行，不需要注册任何账号、不需要 API Key**；前置采集公开榜单时需要联网，涉及商品/竞品的命令须先自备数据。
 
 ---
 
@@ -519,7 +520,7 @@ EXTRA_COLUMNS = ["rank", "category", "source", "collected_date"]
 | 🟡 **估算占位值** | 退货率（无真实订单依据）、10 个市场的头程物流费率（未写币种、来源和日期，无单独尾程费率表） | `platforms.yaml` / `logistics_rates.yaml` |
 | ⚠️ **空模板 / 未附带** | `products.csv` 与 `suppliers.csv` 只有表头；仓库未附带竞品快照、`data/real/` 或历史快照数据库，须使用者自备数据 | `data/products.csv`、`data/suppliers.csv` |
 
-**仓库不附带可直接用于经营命令的商品或竞品数据集**——clone 后须先自备商品与竞品数据，才能运行相应命令；仓库目前没有 CI，测试按定义静态展开为 123 个用例（清点见 README），静态定义不等于运行通过，测试结果以本机实际运行为准。
+**仓库不附带可直接用于经营命令的商品或竞品数据集**——clone 后须先自备商品与竞品数据，才能运行相应命令；测试于 2026-12-13 CI 首跑 123 passed（见 README），后续状态以 Actions 为准。
 
 > ⚠️ 用于任何真实经营决策前，请把估算占位值换成你自己的数据，并按官方口径核实全部费率。
 > 费率请以目标平台官方费率页为准（平台规则会变），物流请以货代实际报价为准。
@@ -569,7 +570,7 @@ crossborder-ops-copilot/
 ├── data/                  配置（费率）+ 空模板（products/suppliers）；快照/历史库由使用者准备或本地生成
 │   └── inbox/             本地输入目录（文件由使用者准备）
 ├── reports/               运行在本地生成（仓库未附带）
-└── tests/                 静态定义展开 123 个用例（见 README；无 CI，不等于通过数）
+└── tests/                 123 个用例（2026-12-13 CI 首跑通过，见 README）
 ```
 
 ---
