@@ -1,55 +1,42 @@
 # crossborder-ops-copilot
 
-跨境电商运营智能副驾驶 —— 个人求职实训项目。用一套本地可运行的工具证明：
-跨平台选品、竞品分析、贡献利润测算、Listing 草稿生成、合规风险提示、日报生成，
-这套判断能力在亚马逊 / TikTok Shop / Shopee / Temu / 独立站方向都能迁移使用。
+跨境电商运营决策支持工具。输入候选商品与竞品快照 CSV，输出六维度选品评分、贡献利润测算、快照变化日报和 Listing 策略草稿；CLI、MCP Server 与本地面板共用同一套逻辑。核心评分、利润、比对、报告与 MCP 命令设计为离线运行，无需账号和 API Key；只有前置采集公开榜单时需要联网。
 
-**本项目代码由 Codex / Claude Code 等 AI 编码工具辅助生成，需求拆解、数据结构与业务逻辑设计
-由本人完成，本人负责测试与验收。**
+这是个人项目，不是店铺运营系统。本项目不接入真实店铺，不自动改价、上架、投放广告或发送消息，也不代表真实 GMV、店铺业绩或投放结果。所有平台动作都须人工审核后手动执行。
 
-**数据真实性分三类，详见 [`USAGE.md` 的「数据可靠性分级」](USAGE.md#数据可靠性分级)：平台佣金与支付费率是真实公开数据
-（有来源链接）；`data/real/` 下的竞品数据是自有工具抓取的真实亚马逊公开榜单数据；
-退货率与物流费率是估算占位值（已标注）；`data/` 根目录的商品与演示竞品数据是训练用虚构数据。
-**任何情况下都不代表真实店铺业绩、真实 GMV 或真实投放结果。**
+**AI 辅助披露：本项目代码由 Codex / Claude Code 等 AI 编码工具辅助生成；需求拆解、数据结构与业务逻辑设计由作者完成，作者负责测试与验收。**
+
+**数据分类：**平台佣金与支付费率来自第三方整理的公开费率页，来源链接按平台分组写在 `data/platforms.yaml` 文件头注释中，检索日期为 2026-09-10 与 2026-09-12；这不是逐字段核对过的官方费率，权威口径以各平台官方后台为准。退货率是估算值，头程物流费率是估算占位值。仓库当前不附带 `data/real/`、竞品快照 CSV 或历史快照数据库，`data/products.csv` 与 `data/suppliers.csv` 只有表头、是空模板；下文带日期的竞品文件和 SKU 都是使用者自行准备或在本机生成后的输入示例，不应理解为仓库内现成的真实或虚构数据集。详见 [`USAGE.md` 的「数据可靠性分级」](USAGE.md#数据可靠性分级)。
 
 ## 文档
 
 | 文档 | 内容 |
 |---|---|
-| [`USAGE.md`](USAGE.md) | ⭐ **推荐先看**。跑通全链路的完整参考：8 步流程、所有参数、公式、数据可靠性分级、FAQ |
-| [`skills/README.md`](skills/README.md) | 4 个运营 SOP：选品初筛 / 跟价决策 / Listing 文案 / 产品图。**不用装工具也能直接粘进 AI 对话框用** |
+| [`USAGE.md`](USAGE.md) | 完整参考：8 步流程、参数、公式、数据可靠性分级、FAQ |
+| [`skills/README.md`](skills/README.md) | 4 个运营 SOP：选品初筛 / 跟价决策 / Listing 文案 / 产品图 |
 
-## 在线演示与完整功能的区别
+## 在线演示与本地运行
 
-**在线只读版**：https://fuzzylogic112.github.io/crossborder-ops-copilot/
+在线静态版：https://fuzzylogic112.github.io/crossborder-ops-copilot/（当前为空数据状态，需使用者自行输入或导入；静态页面不能抓取竞品数据）
 
 | 功能 | 在线版 | 本机运行 |
 |---|---|---|
-| 定价计算器（交互式，实时重算） | ✅ | ✅ |
-| 选品评分与硬性淘汰可视化 | ✅ | ✅ |
-| Listing 三层 Prompt 生成（复制后粘到自己的 AI 工具） | ✅ | ✅ |
-| **供应商比价**（到仓成本归一化，多平台横向对比） | ✅ 算法在浏览器跑 | ✅ 可落盘、可写回采购价 |
-| 浏览器本地存储 / 自建数据库推送 | ✅ | ✅ |
-| **抓取真实竞品数据** | ❌ | ✅ |
-| **每日工作流、快照入库、跨快照对比** | ❌ | ✅ |
-| CLI / MCP Server | ❌ | ✅ |
+| 定价计算器 | 是 | 是 |
+| 选品评分与硬性淘汰可视化 | 是 | 是 |
+| Listing 三层 Prompt 生成 | 是 | 是 |
+| 供应商比价 | 浏览器内计算 | 可落盘、可写回采购价 |
+| 浏览器本地存储 / 自建数据库推送 | 是 | 是 |
+| 取得真实竞品公开数据 | 否 | 是（须遵守下文边界） |
+| 每日工作流、快照入库、跨快照对比 | 否 | 是 |
+| CLI / MCP Server | 否 | 是 |
 
-### 为什么在线版不能抓取，也连不上你本机的服务
-
-两道浏览器安全墙，都绕不过：
-
-1. **同源策略（CORS）**：网页 JS 不能直接请求 amazon.com 这类站点，平台不会给你的页面发跨域许可。
-2. **本地网络访问限制**：在线版是 HTTPS 页面，浏览器会拦掉它对 `http://127.0.0.1` 的请求
-   （Private Network Access 限制，实测报 `ERR_BLOCKED_BY_CLIENT`）。
-
-**所以：在线版永远连不上你本机的 `serve.py`，刷新也没用。**
-要跑完整链路，clone 下来在本机运行，然后访问本地服务自己打开的地址：
+在线页面受浏览器同源策略（CORS）和本地网络访问限制约束，不能直接请求 Amazon 等站点，也不能连接本机 `serve.py`。完整链路须在本机运行：
 
 ```bash
 git clone https://github.com/FuzzyLogic112/crossborder-ops-copilot
 cd crossborder-ops-copilot
 pip install pandas openpyxl pytest pyyaml
-python serve.py --open        # 自动打开 http://127.0.0.1:8911
+python serve.py --open        # 打开 http://127.0.0.1:8911
 ```
 
 ## 安装
@@ -57,124 +44,91 @@ python serve.py --open        # 自动打开 http://127.0.0.1:8911
 ```bash
 pip install pandas openpyxl pytest pyyaml mcp anyio pytest-anyio
 
-# 只有「抓真实竞品数据」这一步需要，其余命令都不需要
+# 仅前置采集公开竞品数据时需要
 pip install playwright
 python -m playwright install chromium
 ```
 
-**核心命令（评分 / 利润 / 比对 / 报告 / MCP）全部离线可跑，无需账号、无需 API Key。**
-只有 `import-amzrank` 前置的 amzrank 抓取步骤需要联网。
-
 ## 命令
 
+以下竞品 CSV 路径均为输入示例，运行前须按 `USAGE.md` 自行准备，或先用前置工具在本机生成；仓库当前不附带这些快照文件。
+
 ```bash
-# 1. 把竞品快照 CSV 导入本地 SQLite 历史库
+# 导入竞品快照 CSV 到本地 SQLite 历史库
 python cli.py ingest --input data/competitors_2026-09-10.csv --snapshot-date 2026-09-10
 python cli.py ingest --input data/competitors_2026-09-11.csv --snapshot-date 2026-09-11
 
-# 2. 对候选商品做六维度评分与硬性淘汰，导出 Excel 报告
+# 六维度评分与硬性淘汰，导出 Excel 报告
 python cli.py score-products --scenario standard
 
-# 3. 计算单个 SKU 的贡献利润、保本价、建议定价与广告 Broke-even ROAS
-python cli.py profit --sku TRAVEL-001 --scenario conservative
+# 单个 SKU 的贡献利润、保本价、建议定价与广告盈亏平衡 ROAS
+python cli.py profit --sku <你在 data/products.csv 中填写的 SKU> --scenario conservative
 
-# 4. 比较两次竞品快照，生成变化日报
+# 比较两次竞品快照，生成变化日报
 python cli.py monitor --from data/competitors_2026-09-10.csv --to data/competitors_2026-09-11.csv
 
-# 5. 抓真实竞品数据（三步）：先用 amzrank 抓，再转标准格式，再入库
-#    步骤 1 在 amzrank 项目里跑（需 playwright install chromium）：
-#      python amzrank.py --site us --category pet-supplies --pages 1
-#    步骤 2-3 在本项目：
+# 公开榜单数据：先在 amzrank 项目采集，再转换并入库
 python cli.py import-amzrank --collected-date 2026-09-11
 python cli.py ingest --input data/real/competitors_real.csv --snapshot-date 2026-09-11
 
-# 6. 每日自动化工作流：导入 -> 比对 -> 评分摘要 -> 落盘报告，一条命令跑完
+# 手动触发的日常工作流：导入 -> 比对 -> 评分摘要 -> 落盘报告
 python automation/daily_workflow.py --input data/competitors_2026-09-11.csv --date 2026-09-11 --prev-date 2026-09-10
 
-# 7. 启动本地 MCP Server（stdio，接入 Claude Desktop / Claude Code 用）
+# 本地 MCP Server（stdio）
 python mcp_server/server.py
 
-# 跑测试（含 MCP 协议层与抓取适配层，共 37 个）
+# 测试
 python -m pytest -q
 ```
 
-## MCP 工具（6 个，见 mcp_server/tools.py + server.py）
+测试静态清点（2026-12-12）：`tests/` 下 10 个 `test_*.py` 文件、114 个 `test_` 函数、无 `Test*` 类；其中 2 个函数使用 `pytest.mark.parametrize`，分别展开为 6 组和 5 组参数，因此按定义静态展开为 123 个用例。这是源码定义清点，不是本次运行或通过结果；仓库目前没有 CI。
+
+## MCP 工具
 
 | 工具 | 审批级别 |
 |---|---|
-| get_competitor_snapshot / score_product / calculate_unit_profit / build_weekly_report | 只读 |
-| draft_listing | 人工审核后才可使用（只出策略骨架，不出可直接发布的文案） |
-| create_price_change | **禁止自动执行**，只算利润影响对比，不接入任何真实店铺 |
+| `get_competitor_snapshot` / `score_product` / `calculate_unit_profit` / `build_weekly_report` | 只读 |
+| `draft_listing` | 只出策略骨架，人工审核后才可使用 |
+| `create_price_change` | 禁止自动执行；只计算利润影响，不接入真实店铺 |
 
-Agent 编排规则见 `mcp_server/agent_policy.md`——核心原则是**报告里的每个数字都必须来自工具返回结果，
-不得自行编造**，也不得暗示自动改价 / 上架 / 投放 / 发消息已经执行。
+Agent 编排规则见 `mcp_server/agent_policy.md`：报告数字必须来自工具返回结果，不得自行编造，也不得暗示自动改价、上架、投放或发消息已经执行。
 
 ## 定时运行
 
-`automation/daily_workflow.py` 本身不做任何定时调度，也不会自己注册系统任务
-（改系统设置需要你自己确认并执行）。如果要每天自动跑一次，在 Windows 上可以自己创建计划任务：
-
-```powershell
-schtasks /create /tn "CrossBorderOpsDaily" /tr "python D:\path\to\automation\daily_workflow.py --input <今日CSV> --date <今日日期> --prev-date <昨日日期>" /sc daily /st 09:00
-```
-
-请自行替换路径和日期参数后再执行，本项目不会代你注册这个任务。
+`automation/daily_workflow.py` 不自行调度，也不注册系统任务。使用者如需定时运行，须自行确认路径、日期参数和系统计划任务；本项目不会代为修改系统设置。
 
 ## 目录结构
 
-```
+```text
 crossborder-ops-copilot/
-  data/              样例数据、平台费率配置、历史快照数据库
+  data/              平台与物流费率等配置、输入目录；快照与数据库由使用者在本机准备或生成
   src/               评分器、利润计算器、竞品监控、数据导入
-  adapters/          抓取数据源适配层（amzrank -> 标准竞品快照格式）
-  skills/            4 个运营 SOP（选品初筛 / 跟价决策 / Listing / 产品图），见 skills/README.md
-  reports/           score-products 和 monitor 命令生成的报告
-  tests/             123 个单元测试，覆盖计算逻辑、硬性淘汰、数据导入、MCP 工具、
-                     抓取适配层、标题解析、空环境启动
+  adapters/          数据源适配层（amzrank -> 标准竞品快照格式）
+  skills/            4 个运营 SOP
+  （reports/ 等输出目录由运行生成，仓库当前不附带）
+  tests/             计算、淘汰、导入、MCP、适配层、标题解析、空环境等测试定义
   cli.py             命令行入口
 ```
 
-## 六维度选品评分模型
+## 评分与利润模型
 
-需求稳定性 25 + 竞争缺口 20 + 贡献利润 20 + 物流履约 15 + 合规与侵权风险 10 + 内容展示空间 10 = 100。
-任何商品出现 `compliance_flag = banned`（禁限售 / 功效宣称风险）或贡献利润 ≤ 0，
-**直接淘汰，不参与总分排序**——这条规则本身就是可以在面试中讲的一句话："我不是只看总分排名，
-出现红线问题会一票否决。"
+六维度：需求稳定性 25 + 竞争缺口 20 + 贡献利润 20 + 物流履约 15 + 合规与侵权风险 10 + 内容展示空间 10 = 100。`compliance_flag = banned` 或贡献利润不大于 0 的商品直接淘汰，不参与总分排序。
 
-## 贡献利润公式
-
-```
+```text
 贡献利润 = 售价 - 采购 - 包装 - 头程与尾程物流 - 平台佣金 - 支付手续费 - 退款准备金
 ```
 
-这是一个简化模型，没有计入仓储费、退货物流费、平台活动扣点等更细的成本项——
-先把核心结构跑通，后续可以按需加更多成本项。
+这是简化模型，未计入仓储费、退货物流费、平台活动扣点等全部成本，输出只能作为决策支持，不能替代真实报价、平台费率和人工复核。
 
 ## 数据与合规边界
 
-- **平台佣金与支付费率是真实公开数据**，来源链接写在 `data/platforms.yaml` 文件头注释里
-  （2026-09-10 检索）。权威口径仍应查 Amazon Seller Central 官方费率页与 TikTok Shop 商家后台。
-- **退货率与头程物流费率是估算占位值**，已在配置文件中单独标注——退货率平台不公布，
-  物流是货代一对一报价，这两项换成真实数字不需要改任何代码。
-- **`data/real/` 下是真实抓取的亚马逊公开榜单数据**（自有工具 amzrank，Playwright 驱动，
-  默认 3 秒间隔，只抓公开 Best Sellers 榜单页）。抓取与分析解耦：`adapters/` 负责把不同
-  数据源转成标准快照格式，`src/` 的核心逻辑不关心数据从哪来。
-- **`data/` 根目录下的 `products.csv` 与 `competitors_*.csv` 是训练用虚构数据**，
-  URL 为不可路由占位域名，保留它们是为了让测试与演示不依赖网络。真实与虚构数据严格分开存放。
-- **采购成本、重量、退货率抓不到**——那是供应链与店铺自有数据，只能靠供应商报价和历史订单。
-  详见 USAGE.md 的「数据可靠性分级」。
-- 真实使用时，数据获取只限**公开且允许访问的页面、官方 API、已授权账户导出或合法工具导出**；
-  遇到登录、验证码、访问限制或站点条款不允许的情况，**必须停止自动访问，改用手工或授权导出**。
-- 本项目**不做任何自动改价、自动上架、自动投放广告、自动发送客户或达人消息**——
-  这类操作永远需要人工审核后手动执行。
-- Listing 质检层的合规规则整理自公开可查的常见风险类型（见 `data/common_risk_types.md`），
-  **不是任何平台的官方违禁词库**，发布前仍需人工核对目标平台最新政策。
+- 平台佣金与支付费率来自第三方整理的公开费率页，来源链接按平台分组写在 `data/platforms.yaml` 文件头注释中（2026-09-10 与 2026-09-12 检索），不是逐字段官方来源；其中 eBay 条目的注释与配置值目前不一致，使用前必须按目标类目查官方后台并自行修正。其他平台使用前同样应查 Amazon Seller Central、TikTok Shop 商家后台等官方口径。
+- 退货率是估算值；`data/logistics_rates.yaml` 只有 10 个市场的头程估算占位值，未写币种、来源和日期，也没有单独的尾程费率表。采购成本、重量、物流报价和真实退货率须来自供应商报价与自有订单，使用前先统一币种。
+- 仓库当前不附带 `data/real/` 或竞品快照；如在本机生成真实公开快照，应与虚构演示数据分开存放，虚构数据不能当作真实结论。
+- 数据获取只限公开且允许访问的页面、官方 API、已授权账户导出或合法工具导出，并须遵守站点条款、robots 和频率限制。遇到登录、验证码、访问限制或条款不允许时，必须停止自动访问，改用手工或授权导出；不得绕过限制。
+- Listing 质检规则整理自公开常见风险类型，不是平台官方违禁词库，发布前须人工核对目标平台最新政策。
+- 不自动改价、上架、投放广告或发送客户/达人消息。
 
-## 简历项目描述（可直接用）
+## License
 
-> 个人项目｜跨境电商运营智能副驾驶：使用 Python、SQLite、pandas 和三层 Prompt 架构，
-> 搭建竞品数据标准化、选品评分、贡献利润测算、Listing 草稿生成、合规风险提示的完整流程；
-> 所有平台动作保留人工审核。
-
-**不要写**：独立运营店铺、实现真实 GMV、自动投放广告、爬取平台数据、成功打造爆款——
-除非确有能核验的真实经历。
+MIT，见 [`LICENSE`](LICENSE)。
