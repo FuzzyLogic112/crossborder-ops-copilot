@@ -89,7 +89,7 @@ independent_site_paypal:
 # 更多销售平台（2026-09-12 检索的公开费率）
 #
 # 来源：
-#   eBay：final value fee 12.9%–15% + $0.30/单（本文件取 13%）
+#   eBay：历史第三方整理，仅供溯源；下方随仓 0.108 是未核实的演示占位，不是来自该链接的核定值。
 #         https://www.webgility.com/blog/ebay-fees
 #   Walmart Marketplace：referral fee 6%–20% 按类目，含支付处理，无月费
 #         https://www.spxcommerce.com/blog/marketplace-seller-fees-comparison/
@@ -106,12 +106,12 @@ independent_site_paypal:
 #
 # ⚠️ 三点必读：
 # 1. 这些是**常见档位**，实际按类目、店铺等级、活动浮动。用前必须核对平台官方费率页。
-# 2. 含固定费（eBay $0.30/单、Etsy $0.25+$0.20/listing）的平台，本简化模型**未计入固定费**，
+# 2. 含每单或每 listing 固定费的平台，本简化模型**未计入固定费**，
 #    低客单价商品会被低估成本。
 # 3. return_rate 全部是**估算占位值**，平台不公布，只能用自己店铺历史订单统计。
 
 ebay:
-  # final value fee 13%（12.9%–15% 区间中位），已含支付处理；每单另有 $0.30 固定费未计入
+  # 10.8% 仅为随仓演示占位；并非官方费率。真实用前核对站点、类目、店铺套餐、计费基数及固定费。
   commission_rate: 0.108
   payment_fee_rate: 0.0
   return_rate:

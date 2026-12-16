@@ -157,7 +157,8 @@
     </div>
 
     <div class="card">
-      <h2>结果</h2>
+      <h2>演示测算结果</h2>
+      <p class="note">金额按人民币（CNY/件）输入；估算只含模型列出的费用，不含尾程／平台履约、仓储、退货物流及按单固定费，不是实际经营利润。</p>
       <div class="kpis" id="kpis"></div>
       <div class="bar" id="bar"></div>
       <div class="legend" id="legend"></div>
@@ -168,9 +169,9 @@
   <div class="card">
     <h2>为什么保本价是「除以 (1 − 费率)」</h2>
     <p class="note">
-      因为佣金和支付手续费按 <strong>售价</strong> 百分比收取，不是按成本收取。
-      固定成本 43 元、费率合计 12% 时，正确算法是 43 ÷ 0.88 = 48.86，
-      而不是 43 × 1.12 = 48.16。<strong>后者每单会少算几块钱，而且错得不明显。</strong>
+      本演示以<strong>输入售价</strong>乘以配置比例；真实平台计费基数可能不同。
+      示例固定成本 43 元、费率合计 12% 时，43 ÷ 0.88 ≈ 48.86，
+      而不是 43 × 1.12 = 48.16。<strong>后者不能覆盖本模型中的全部比例费用。</strong>
     </p>
     <p class="note" style="margin-top:8px">
       广告 Broke-even ROAS = 1 ÷ 贡献利润率。利润率 20% 意味着广告每花 1 元
@@ -619,7 +620,7 @@
       独立站（Stripe / PayPal）、eBay、Walmart（常规 / 低费率类目）、Etsy、Temu、
       Shopee（本地 / 新加坡跨境 / 马来跨境）、Lazada。
       <strong>佣金与支付费率来自第三方整理的公开费率页（2026-09-10 与 2026-09-12 检索），
-      不是逐字段核对过的官方费率，eBay 条目的注释与配置值不一致、尚未定案；
+      并非逐字段核对过的官方费率；随仓 eBay 的 10.8% 为未核实的演示占位；
       退货率全部是估算占位值，无真实订单依据</strong>。使用前请查各平台官方后台。
     </p>
     <div class="cap">
@@ -725,7 +726,7 @@
       <tr><td><span class="badge y">第三方整理费率</span></td>
           <td class="ttl">平台佣金、支付手续费率来自第三方整理的公开费率页，来源链接按平台分组写在
           <code>data/platforms.yaml</code> 文件头注释里，检索日期为 2026-09-10 与 2026-09-12；
-          这不是逐字段核对过的官方费率，eBay 条目的注释与配置值不一致、尚未定案，TikTok Shop 等具体费率使用前须查官方后台。</td></tr>
+          这不是逐字段核对过的官方费率；随仓 eBay 的 10.8% 仅用于演示。真实费率须查目标站点官方说明。</td></tr>
       <tr><td><span class="badge y">估算占位值</span></td>
           <td class="ttl">退货率是估算值、无真实订单依据；物流只有 10 个市场的头程估算占位值，
           未写币种、来源和日期，也没有单独的尾程费率表。这两项换成自己的核实数字<strong>不需要改任何代码</strong>。</td></tr>
@@ -735,7 +736,7 @@
     </table>
     <div class="cap">
       用于任何真实经营决策前，请把估算值换成自己的核实数据，并自行准备商品与竞品输入。
-      平台费率会变，请以各平台官方后台为准；eBay 与物流币种核实前不得引用。
+      平台费率会变，请以各平台官方后台为准；随仓的 eBay 数值和物流费率不作为真实报价。
     </div>
   </div>
 
@@ -836,7 +837,7 @@ function renderBadges(){
     ? D.competitors_real : D.competitors_demo) || [];
   const prods = D.products || [];
   $("badges").innerHTML =
-    '<span class="badge y">费率：第三方整理，eBay 未定</span>' +
+    '<span class="badge y">费率：默认值仅供演示，非官方核定</span>' +
     '<span class="badge y">退货/物流：估算，物流无币种日期尾程</span>' +
     (prods.length ? '<span class="badge">商品：自备/本地 '+prods.length+' 条</span>'
                   : '<span class="badge r">商品：空</span>') +
@@ -924,7 +925,7 @@ function renderCalc(){
       平台佣金与支付费率来自第三方整理，未逐字段按官方口径核实；使用前请查目标平台官方后台。</div>`;
   }
   if (neg){
-    extra += `<div class="cap"><strong>这个价格做不了。</strong>
+    extra += `<div class="cap"><strong>按当前输入，演示测算结果为负。</strong>
       保本价 ${yuan(r.breakeven)}，当前售价 ${yuan(r.price)}，每单亏 ${yuan(Math.abs(r.profit))}。
       物流占固定成本 ${(r.logisticsCost/r.fixed*100).toFixed(0)}% ——
       占比高说明是重货问题（换海外仓或本地发货），占比低则是客单价太低扛不住固定物流基础费。</div>`;
