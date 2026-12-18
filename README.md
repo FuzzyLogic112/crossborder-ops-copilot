@@ -1,4 +1,12 @@
-# crossborder-ops-copilot
+# Ops Copilot · 跨境选品与定价
+
+[打开定价面板](https://fuzzylogic112.github.io/crossborder-ops-copilot/) · [使用手册](USAGE.md) · [计算模型](#评分与利润模型)
+
+**试算一件旅行收纳包。** 点击页首的虚构商品按钮，载入采购价 32 元、包装 3 元、重量 0.35 kg、售价 129 元。将重量改为 0.6 kg，观察保本价和贡献利润变化。示例沿用当前平台、市场与类目，费率需自行核对。
+
+[![虚构商品定价、贡献利润及费用构成](pricing.png)](https://fuzzylogic112.github.io/crossborder-ops-copilot/)
+
+## 项目范围
 
 跨境电商运营决策支持工具。输入候选商品与竞品快照 CSV，输出六维度选品评分、贡献利润测算、快照变化日报和 Listing 策略草稿；CLI、MCP Server 与本地面板共用同一套逻辑。核心评分、利润、比对、报告与 MCP 命令设计为离线运行，无需账号和 API Key；只有前置采集公开榜单时需要联网。
 
@@ -136,3 +144,6 @@ crossborder-ops-copilot/
 ## License
 
 MIT，见 [`LICENSE`](LICENSE)。
+
+---
+[查看跨境电商项目集](https://github.com/FuzzyLogic112) · [体验运营工作台](https://fuzzylogic112.github.io/xborder-workbench-demo/)

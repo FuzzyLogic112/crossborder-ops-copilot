@@ -105,6 +105,8 @@
 <header>
   <h1>跨境电商运营副驾驶</h1>
   <p class="sub">选品评分 · 贡献利润测算 · 竞品变化监控 —— 同一套逻辑，命令行 / AI / 网页三个入口。在线静态版当前为空数据状态、不能抓取；平台佣金与支付费率是第三方整理，不是逐字段核对过的官方费率。</p>
+  <button type="button" id="trySample">试算虚构商品 · 旅行收纳包</button>
+  <span id="sampleNotice" role="status"></span>
   <div class="badges" id="badges"></div>
   <div id="topmode"></div>
 </header>
@@ -876,6 +878,16 @@ function initCalc(){
   renderCalc();
 }
 
+$("trySample").onclick = () => {
+  if (!$("plat").options.length) {
+    $("sampleNotice").textContent="请等待费率加载后重试。"; return;
+  }
+  document.querySelector('button[data-tab="calc"]').click();
+  $("preset").selectedIndex=0;
+  Object.entries({cost:32,pack:3,wt:0.35,price:129}).forEach(([k,v])=>$(k).value=v);
+  renderCalc();
+  $("sampleNotice").textContent="已填入虚构成本、重量和售价，沿用当前类目、平台与市场。仅供试算。";
+};
 function renderCalc(){
   const r = calcProfit({
     cost_price: +$("cost").value || 0,
