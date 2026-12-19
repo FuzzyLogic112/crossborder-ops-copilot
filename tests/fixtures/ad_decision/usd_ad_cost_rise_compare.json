@@ -4,13 +4,14 @@
   "sku": "DEMO-USD-001",
   "product_name": "虚构旅行收纳袋（美元样例）",
   "currency": "USD",
+  "compliance_flag": "ok",
   "user_request": "同一款商品的广告成本上升后，还值得继续小批量测试吗？",
   "requested_action": "evaluate_small_batch_test",
   "profit": {
     "mode": "verified_sample",
     "pre_ad_unit_contribution_profit": 12,
     "currency": "USD",
-    "source_note": "虚构样例给定值（已核定广告前单件贡献利润 $12），不是已有利润工具算出的全成本"
+    "source_note": "虚构样例给定值（已核定广告前单件贡献利润 $12，已覆盖对应广告前成本），不是已有利润工具算出的全成本"
   },
   "ad_data": {
     "currency": "USD",
@@ -24,12 +25,12 @@
     "min_post_ad_unit_contribution": 4,
     "currency": "USD"
   },
-  "extra_costs": {
-    "last_mile_fee": null,
-    "fba_fee": null,
-    "storage_fee": null,
-    "return_logistics_fee": null,
-    "fixed_fee_per_order": null
+  "cost_coverage": {
+    "last_mile_fee": "included",
+    "fba_fee": "included",
+    "storage_fee": "included",
+    "return_logistics_fee": "included",
+    "fixed_fee_per_order": "not_applicable"
   },
   "scenarios": [
     {

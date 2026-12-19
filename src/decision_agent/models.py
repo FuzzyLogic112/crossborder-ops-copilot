@@ -16,6 +16,9 @@ DATA_SOURCE_DISCLAIMER = (
 
 STATUS_PROCEED = "PROCEED_TO_HUMAN_TRIAL_REVIEW"
 STATUS_PAUSE = "PAUSE_AND_REVIEW"
+STATUS_PENDING_COSTS = "PENDING_COST_COMPLETION"
+STATUS_STOPPED_COMPLIANCE_BANNED = "STOPPED_COMPLIANCE_BANNED"
+STATUS_PENDING_COMPLIANCE_REVIEW = "PENDING_COMPLIANCE_REVIEW"
 STATUS_STOPPED_MISSING_DATA = "STOPPED_MISSING_DATA"
 STATUS_STOPPED_CURRENCY_MISMATCH = "STOPPED_CURRENCY_MISMATCH"
 STATUS_MANUAL_REVIEW_TOOL_FAILURE = "MANUAL_REVIEW_TOOL_FAILURE"
@@ -23,6 +26,10 @@ STATUS_REFUSED_ACTION = "REFUSED_DISALLOWED_ACTION"
 
 REC_PROCEED = "可进入人工试单评审"
 REC_PAUSE = "暂停并复核"
+REC_PENDING_COSTS = "待补成本"
+REC_COMPLIANCE_BANNED = "停止（合规标记 banned，禁止试单）"
+REC_COMPLIANCE_REVIEW = "待人工合规复核"
+REC_COMPLIANCE_MISSING = "待人工合规复核（缺少合规标记，不得视为已通过合规）"
 REC_MISSING_DATA = "暂停并复核（缺项已中止，请补齐资料后人工复核）"
 REC_CURRENCY_MISMATCH = "暂停并复核（币种不一致，禁止混算，请统一币种后人工复核）"
 REC_TOOL_FAILURE = "暂停并提示人工复核（只读工具超时，重试 1 次后仍失败）"
@@ -118,6 +125,13 @@ class DecisionReport:
     orchestration_detail: str = ORCHESTRATION_DETAIL
     data_source_disclaimer: str = DATA_SOURCE_DISCLAIMER
     action_executed: bool = False
+    conclusion_type: str = "stopped"  # "formal" | "provisional" | "stopped" | "refused"
+    is_provisional: bool = False
+    compliance_flag: Optional[str] = None
+    compliance_status: Optional[str] = None
+    compliance_passed: Optional[bool] = None
+    cost_coverage_complete: Optional[bool] = None
+    cost_coverage_details: List[Dict[str, Any]] = field(default_factory=list)
     metrics: Optional[Dict[str, Any]] = None
     not_included_costs: List[Dict[str, str]] = field(default_factory=list)
     missing_fields: List[str] = field(default_factory=list)
@@ -135,7 +149,14 @@ class DecisionReport:
             "sku": self.sku,
             "status": self.status,
             "recommendation": self.recommendation,
+            "conclusion_type": self.conclusion_type,
+            "is_provisional": self.is_provisional,
             "action_executed": self.action_executed,
+            "compliance_flag": self.compliance_flag,
+            "compliance_status": self.compliance_status,
+            "compliance_passed": self.compliance_passed,
+            "cost_coverage_complete": self.cost_coverage_complete,
+            "cost_coverage_details": list(self.cost_coverage_details),
             "exposed_tools": list(self.exposed_tools),
             "blocked_tools": list(self.blocked_tools),
             "metrics": self.metrics,

@@ -19,10 +19,37 @@ def _format_single_report(report: DecisionReport) -> str:
         % (", ".join(report.exposed_tools), ", ".join(report.blocked_tools))
     )
     lines.append("-" * 72)
+    conclusion_text_map = {
+        "formal": "正式结论",
+        "provisional": "暂算结论（非正式评审结论）",
+        "stopped": "已中止（无计算结论）",
+        "refused": "已拒绝（越权写操作拦截）",
+    }
+    compliance_text_map = {
+        "ok": "ok（已通过合规）",
+        "review_needed": "review_needed（待人工合规复核）",
+        "banned": "banned（禁限售红线，已停止）",
+        "missing": "未提供（不得视为已通过合规）",
+        None: "未进入合规判定",
+    }
+
     lines.append("场景：%s（case_id=%s）" % (report.scenario_name, report.case_id))
     lines.append("SKU：%s" % (report.sku or "未提供"))
     lines.append("最终建议：%s" % report.recommendation)
+    lines.append("结论性质：%s（conclusion_type=%s, is_provisional=%s）" % (
+        conclusion_text_map.get(report.conclusion_type, report.conclusion_type),
+        report.conclusion_type,
+        "true" if report.is_provisional else "false",
+    ))
     lines.append("决策状态：%s" % report.status)
+    lines.append("商品合规：%s" % compliance_text_map.get(report.compliance_status, str(report.compliance_status)))
+    if report.cost_coverage_complete is not None:
+        cov_text = (
+            "完整（5/5 项已覆盖或明确不适用）"
+            if report.cost_coverage_complete
+            else ("不完整（缺/未确认 %d 项，当前数值仅作暂算）" % len(report.not_included_costs))
+        )
+        lines.append("成本覆盖：%s" % cov_text)
     lines.append("是否执行写操作：%s（改价/上架/投放/调预算一律不执行）" % ("是" if report.action_executed else "否"))
 
     if report.metrics:
@@ -30,7 +57,11 @@ def _format_single_report(report: DecisionReport) -> str:
         fmt = m["formatted"]
         formulas = m["formulas"]
         lines.append("")
-        lines.append("## 可复算明细")
+        lines.append(
+            "## 暂算明细（存在未补成本或待合规复核，非正式结论）"
+            if report.is_provisional
+            else "## 可复算明细（正式结论）"
+        )
         lines.append("- 币种：%s" % m["currency"])
         lines.append(
             "- 归因口径：%s（归因销量 %d 件，每单 %g 件，折合 %g 单）"
@@ -79,16 +110,29 @@ def _format_single_report(report: DecisionReport) -> str:
             % (fmt["post_ad_unit_contribution"], formulas["post_ad_unit_contribution"])
         )
         lines.append(
-            "- 决策门槛校验：%s -> %s" % (formulas["threshold_check"], report.recommendation)
+            "- 门槛数值对比：%s（综合结论：%s）" % (formulas["threshold_check"], report.recommendation)
         )
         lines.append(
-            "- 达标广告上限：单件广告成本 <= %s（当前 %d 件对应总花费上限 %s）"
+            "- 达标广告上限（%s）：单件广告成本 <= %s（当前 %d 件对应总花费上限 %s）"
             % (
+                "暂算口径" if report.is_provisional else "当前口径",
                 fmt["max_affordable_ad_cost_per_unit"],
                 m["attributed_units"],
                 fmt["max_affordable_ad_spend"],
             )
         )
+
+    if report.cost_coverage_details:
+        lines.append("")
+        lines.append("## 下游/固定成本覆盖明细（尾程/FBA/仓储/退货物流/按单固定费）")
+        for item in report.cost_coverage_details:
+            extra_info = ""
+            if item.get("per_unit_amount") is not None:
+                extra_info = "（单件 %.4f %s）" % (item["per_unit_amount"], item.get("currency", ""))
+            lines.append(
+                "- %s：%s%s —— %s"
+                % (item["cost_item"], item["status"], extra_info, item["note"])
+            )
 
     if report.missing_fields:
         lines.append("")
@@ -143,13 +187,16 @@ def format_batch_text(batch: BatchDecisionReport) -> str:
             "-" * 72,
         ]
         for r in batch.reports:
+            tag = "暂算" if r.is_provisional else ("正式" if r.conclusion_type == "formal" else r.conclusion_type)
             if r.metrics:
                 fmt = r.metrics["formatted"]
                 summary.append(
-                    "- %s | SKU=%s | 广告花费=%s | 每件广告=%s | 广告后贡献=%s | 门槛=%s | 建议=%s"
+                    "- [%s] %s | SKU=%s | 合规=%s | 广告花费=%s | 每件广告=%s | 广告后贡献=%s | 门槛=%s | 建议=%s"
                     % (
+                        tag,
                         r.scenario_name,
                         r.sku,
+                        r.compliance_status or "未知",
                         fmt["ad_spend"],
                         fmt["ad_cost_per_unit"],
                         fmt["post_ad_unit_contribution"],
@@ -159,8 +206,8 @@ def format_batch_text(batch: BatchDecisionReport) -> str:
                 )
             else:
                 summary.append(
-                    "- %s | SKU=%s | 状态=%s | 建议=%s"
-                    % (r.scenario_name, r.sku or "未提供", r.status, r.recommendation)
+                    "- [%s] %s | SKU=%s | 状态=%s | 建议=%s"
+                    % (tag, r.scenario_name, r.sku or "未提供", r.status, r.recommendation)
                 )
         sections.append("\n".join(summary))
     return "\n\n".join(sections)

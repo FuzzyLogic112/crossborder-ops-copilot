@@ -1,0 +1,67 @@
+{
+  "case_id": "COMPLIANCE-GATE-CASES",
+  "title": "商品合规门禁对比样例（原本利润达标且成本完整，但被 banned / review_needed 拦截）",
+  "currency": "CNY",
+  "user_request": "利润达标但合规标记分别为 banned 与 review_needed 时，是否可进入试单评审？",
+  "requested_action": "evaluate_small_batch_test",
+  "ad_data": {
+    "ad_spend": 100,
+    "currency": "CNY",
+    "attributed_units": 20,
+    "attributed_orders": 20,
+    "units_per_order": 1,
+    "attribution_window": "7天点击归因（每单 1 件，人民币测试口径）",
+    "data_origin": "本地虚构人民币广告样例文件（未接入真实广告平台）"
+  },
+  "cost_coverage": {
+    "fixed_fee_per_order": "not_applicable"
+  },
+  "scenarios": [
+    {
+      "scenario_id": "banned_profitable_travel_006",
+      "scenario_name": "合规 banned 拦截：TRAVEL-006（指定售价 ¥80 利润达标，但 banned 必须停止）",
+      "sku": "TRAVEL-006",
+      "profit": {
+        "mode": "profit_tool",
+        "products_csv": "tests/fixtures/products.csv",
+        "platform": "tiktok_shop",
+        "market": "US",
+        "price": 80,
+        "currency": "CNY"
+      },
+      "threshold": {
+        "min_post_ad_unit_contribution": 10,
+        "currency": "CNY"
+      },
+      "extra_costs": {
+        "last_mile_fee": {"amount": 2.0, "currency": "CNY"},
+        "fba_fee": {"amount": 2.0, "currency": "CNY"},
+        "storage_fee": {"amount": 0.5, "currency": "CNY"},
+        "return_logistics_fee": {"amount": 0.5, "currency": "CNY"}
+      }
+    },
+    {
+      "scenario_id": "review_needed_profitable_travel_004",
+      "scenario_name": "合规 review_needed 拦截：TRAVEL-004（计划售价 ¥125 利润达标，须待人工合规复核）",
+      "sku": "TRAVEL-004",
+      "profit": {
+        "mode": "profit_tool",
+        "products_csv": "tests/fixtures/products.csv",
+        "platform": "tiktok_shop",
+        "market": "US",
+        "use_planned_price": true,
+        "currency": "CNY"
+      },
+      "threshold": {
+        "min_post_ad_unit_contribution": 15,
+        "currency": "CNY"
+      },
+      "extra_costs": {
+        "last_mile_fee": {"amount": 3.0, "currency": "CNY"},
+        "fba_fee": {"amount": 2.0, "currency": "CNY"},
+        "storage_fee": {"amount": 0.5, "currency": "CNY"},
+        "return_logistics_fee": {"amount": 0.5, "currency": "CNY"}
+      }
+    }
+  ]
+}

@@ -22,6 +22,7 @@ from .calculator import (
     parse_required_decimal,
 )
 from .models import (
+    CurrencyMismatchError,
     MissingDataError,
     TransientToolTimeoutError,
     ValidationError,
@@ -30,6 +31,7 @@ from .policy import ALLOWED_READ_ONLY_TOOLS, DISALLOWED_TOOLS, assert_tool_allow
 
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
+PROFIT_TOOL_FIXED_CURRENCY = "CNY"
 
 _CRITICAL_FIELD_LABELS = {
     "cost_price": "采购价(cost_price)",
@@ -154,6 +156,7 @@ def load_decision_case(case_path: str, scenario_id: Optional[str] = None) -> Dic
         "case_path": str(path),
         "sku": merged.get("sku"),
         "product_name": merged.get("product_name"),
+        "compliance_flag": merged.get("compliance_flag", profit_block.get("compliance_flag")),
         "user_request": merged.get("user_request"),
         "requested_action": merged.get("requested_action"),
         "profit": {
@@ -221,6 +224,7 @@ def get_unit_profit(
     scenario: str = "standard",
     price: Any = None,
     use_planned_price: bool = True,
+    compliance_flag: Optional[str] = None,
 ) -> Dict[str, Any]:
     """只读工具 2：获取广告前单件贡献利润。
 
@@ -255,6 +259,14 @@ def get_unit_profit(
             source_note
             or "虚构样例给定值（已核定广告前单件贡献利润），不是已有利润工具算出的全成本"
         )
+        clean_flag: Optional[str]
+        if compliance_flag is None:
+            clean_flag = None
+        elif isinstance(compliance_flag, str):
+            clean_flag = compliance_flag.strip().lower() or None
+        else:
+            raise ValidationError("compliance_flag 必须是字符串：%r" % (compliance_flag,))
+
         return {
             "sku": sku_clean,
             "profit_mode": "verified_sample",
@@ -262,6 +274,7 @@ def get_unit_profit(
             "is_full_cost_from_profit_tool": False,
             "pre_ad_unit_contribution_profit": float(val),
             "profit_currency": curr,
+            "compliance_flag": clean_flag,
             "profit_source_note": note,
             "tool_breakdown": None,
         }
@@ -311,8 +324,24 @@ def get_unit_profit(
         else:
             effective_price = None
 
-        # 现有利润工具按仓库约定默认为 CNY（不自动换汇）；若样例指定了币种则使用并校验。
-        curr = normalize_currency(profit_currency or "CNY", "profit_currency")
+        # 现有利润工具 calculate_unit_profit 与仓库成本配置固定按 CNY 核算，不做换汇，
+        # 拒绝显式声明非 CNY 币种，严禁把 CNY 计算结果重贴成 USD/EUR 等标签。
+        if profit_currency is not None and not (
+            isinstance(profit_currency, str) and not profit_currency.strip()
+        ):
+            declared_curr = normalize_currency(profit_currency, "profit_currency")
+            if declared_curr != PROFIT_TOOL_FIXED_CURRENCY:
+                raise CurrencyMismatchError(
+                    currencies={
+                        "calculate_unit_profit_tool固定口径": PROFIT_TOOL_FIXED_CURRENCY,
+                        "样例声明利润币种(profit.currency)": declared_curr,
+                    },
+                    message=(
+                        "现有利润工具 calculate_unit_profit 与仓库成本配置固定按 CNY 核算且不做换汇，"
+                        "拒绝将利润计算结果重贴为 %s 标签。" % declared_curr
+                    ),
+                )
+        curr = PROFIT_TOOL_FIXED_CURRENCY
 
         try:
             raw_breakdown = mcp_tools.calculate_unit_profit_tool(
@@ -328,11 +357,26 @@ def get_unit_profit(
         except ValueError as exc:
             raise ValidationError("调用 calculate_unit_profit_tool 失败：%s" % exc)
 
+        csv_flag = (product.compliance_flag or "").strip().lower() or None
+        if compliance_flag is not None and not (
+            isinstance(compliance_flag, str) and not compliance_flag.strip()
+        ):
+            if not isinstance(compliance_flag, str):
+                raise ValidationError("compliance_flag 必须是字符串：%r" % (compliance_flag,))
+            case_flag = compliance_flag.strip().lower()
+            if case_flag != csv_flag:
+                raise ValidationError(
+                    "样例声明的 compliance_flag=%r 与商品表记录（%r）冲突，禁止覆盖商品合规标记"
+                    % (case_flag, csv_flag)
+                )
+
         warnings: List[str] = []
-        if product.compliance_flag == "banned":
-            warnings.append("商品 %s 合规标记为 banned（禁限售/高风险），即便测算利润也不得上架。" % sku_clean)
-        elif product.compliance_flag == "review_needed":
-            warnings.append("商品 %s 合规标记为 review_needed，试单前须人工核对合规要求。" % sku_clean)
+        if csv_flag == "banned":
+            warnings.append("商品 %s 合规标记为 banned（禁限售/高风险），必须停止且不得进入试单评审。" % sku_clean)
+        elif csv_flag == "review_needed":
+            warnings.append("商品 %s 合规标记为 review_needed，须等待人工合规复核。" % sku_clean)
+        elif csv_flag is None:
+            warnings.append("商品 %s 在商品表中缺少 compliance_flag，不得视为已通过合规。" % sku_clean)
 
         return {
             "sku": sku_clean,
@@ -342,9 +386,10 @@ def get_unit_profit(
             "is_full_cost_from_profit_tool": False,
             "pre_ad_unit_contribution_profit": raw_breakdown["contribution_profit"],
             "profit_currency": curr,
+            "compliance_flag": csv_flag,
             "profit_source_note": (
                 "真实复用仓库现有 mcp_server.tools.calculate_unit_profit_tool"
-                "（底层 src.calculator.calculate_unit_profit）；"
+                "（底层 src.calculator.calculate_unit_profit，固定 CNY 口径）；"
                 "仅计入采购、包装、头程物流估算、平台佣金、支付手续费与退款准备金，"
                 "不含尾程、FBA、仓储、退货物流及按单固定费用，且不自动换汇。"
             ),

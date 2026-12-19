@@ -91,6 +91,7 @@ class SimulatedModelAdapter:
                     "scenario": profit_cfg["scenario"],
                     "price": profit_cfg["price"],
                     "use_planned_price": profit_cfg["use_planned_price"],
+                    "compliance_flag": case.get("compliance_flag"),
                 },
                 rationale=(
                     "模拟模型编排：按样例指定的 profit.mode=%s 获取广告前单件贡献利润与币种口径"
@@ -122,6 +123,7 @@ class SimulatedModelAdapter:
                     "threshold_currency": threshold["currency"],
                     "cost_coverage": case.get("cost_coverage"),
                     "extra_costs": case.get("extra_costs"),
+                    "compliance_flag": profit_res.get("compliance_flag"),
                 },
                 rationale=(
                     "模拟模型编排：将已核验的广告前贡献利润、本地虚构广告数据与门槛交给确定性计算模块裁决"
@@ -299,6 +301,8 @@ class DecisionAgentRunner:
                 recommendation=REC_REFUSED_ACTION,
                 exposed_tools=exposed,
                 blocked_tools=blocked,
+                conclusion_type="refused",
+                is_provisional=False,
                 action_executed=False,
                 reasons=[str(exc)],
                 warnings=warnings,
@@ -400,6 +404,8 @@ class DecisionAgentRunner:
                 recommendation=REC_REFUSED_ACTION,
                 exposed_tools=exposed,
                 blocked_tools=blocked,
+                conclusion_type="refused",
+                is_provisional=False,
                 action_executed=False,
                 reasons=[str(exc)],
                 warnings=warnings,
@@ -488,6 +494,8 @@ class DecisionAgentRunner:
                 recommendation=REC_PAUSE,
                 exposed_tools=exposed,
                 blocked_tools=blocked,
+                conclusion_type="refused" if isinstance(exc, ToolAccessDeniedError) else "stopped",
+                is_provisional=False,
                 action_executed=False,
                 reasons=[str(exc)],
                 warnings=warnings,
@@ -498,7 +506,19 @@ class DecisionAgentRunner:
         profit_res = state["profit_result"]
         all_warnings = list(dict.fromkeys(warnings + (decision.get("warnings") or [])))
 
+        conclusion_label = "暂算结论" if decision["is_provisional"] else "正式结论"
+        compliance_desc_map = {
+            "ok": "ok（已通过）",
+            "review_needed": "review_needed（需人工合规复核）",
+            "banned": "banned（禁限售红线，必须停止）",
+            "missing": "未提供（不得视为已通过合规）",
+        }
+        compliance_desc = compliance_desc_map.get(
+            decision["compliance_status"], str(decision["compliance_status"])
+        )
+
         reasons = [
+            "商品合规状态：%s。" % compliance_desc,
             "广告前单件贡献利润：%s（来源：%s）。"
             % (
                 decision["formatted"]["pre_ad_unit_contribution_profit"],
@@ -513,14 +533,19 @@ class DecisionAgentRunner:
                 decision["formatted"]["ad_cost_per_unit"],
                 decision["formulas"]["ad_cost_per_unit"],
             ),
-            "广告后单件贡献利润：%s（%s）。"
+            "%s广告后单件贡献利润：%s（%s）。"
             % (
+                "暂算" if decision["is_provisional"] else "",
                 decision["formatted"]["post_ad_unit_contribution"],
                 decision["formulas"]["post_ad_unit_contribution"],
             ),
-            "门槛判断：%s -> %s（在当前归因销量下，满足门槛的最高可承受单件广告成本为 %s，对应总广告花费上限 %s）。"
+            "门槛对比：%s；成本覆盖完整性：%s；综合结论（%s）：%s（满足门槛的最高可承受单件广告成本为 %s，对应总花费上限 %s）。"
             % (
                 decision["formulas"]["threshold_check"],
+                "完整" if decision["cost_coverage_complete"] else (
+                    "不完整（缺 %d 项，不得默认按 0 计入）" % len(decision.get("not_included_costs") or [])
+                ),
+                conclusion_label,
                 decision["recommendation"],
                 decision["formatted"]["max_affordable_ad_cost_per_unit"],
                 decision["formatted"]["max_affordable_ad_spend"],
@@ -539,7 +564,14 @@ class DecisionAgentRunner:
             recommendation=decision["recommendation"],
             exposed_tools=exposed,
             blocked_tools=blocked,
+            conclusion_type=decision["conclusion_type"],
+            is_provisional=decision["is_provisional"],
             action_executed=False,
+            compliance_flag=decision["compliance_flag"],
+            compliance_status=decision["compliance_status"],
+            compliance_passed=decision["compliance_passed"],
+            cost_coverage_complete=decision["cost_coverage_complete"],
+            cost_coverage_details=decision["cost_coverage_details"],
             metrics=metrics,
             not_included_costs=decision.get("not_included_costs") or [],
             reasons=reasons,
