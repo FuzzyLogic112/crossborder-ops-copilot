@@ -25,10 +25,11 @@ def _load_configs():
     return platform_cfg, logistics_cfg
 
 
-def _find_product(sku: str):
-    products = {p.sku: p for p in load_products(str(DATA / "products.csv"))}
+def _find_product(sku: str, products_path: Optional[str] = None):
+    path = products_path or str(DATA / "products.csv")
+    products = {p.sku: p for p in load_products(path)}
     if sku not in products:
-        raise ValueError("找不到 SKU：%s（可用列表见 data/products.csv）" % sku)
+        raise ValueError("找不到 SKU：%s（可用列表见 %s）" % (sku, path))
     return products[sku]
 
 
@@ -65,9 +66,10 @@ def score_product_tool(sku: str, platform: str = "tiktok_shop", market: str = "U
 
 
 def calculate_unit_profit_tool(sku: str, platform: str = "tiktok_shop", market: str = "US",
-                                scenario: str = "standard", price: Optional[float] = None) -> dict:
+                                scenario: str = "standard", price: Optional[float] = None,
+                                products_path: Optional[str] = None) -> dict:
     """计算单个 SKU 的贡献利润明细。审批级别：只读。"""
-    product = _find_product(sku)
+    product = _find_product(sku, products_path=products_path)
     platform_cfg, logistics_cfg = _load_configs()
     result = calculate_unit_profit(product, platform_cfg, logistics_cfg, platform, market, scenario, price)
     return {

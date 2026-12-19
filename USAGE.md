@@ -236,6 +236,40 @@ python cli.py ingest --input data/competitors_2026-09-10.csv --snapshot-date 202
   🟡 **全是估算**：只有 10 个市场的头程估算占位值，未写币种、来源和日期，也没有单独的尾程费率表。货代报价一对一议价、不公开挂牌，
   请找货代要一份 rate card 后替换，**不需要改任何代码**
 
+## 1.6 广告成本上升决策 Agent（离线 MVP · 模拟模型编排）
+
+用于离线评估「同一款商品广告成本上升后，还值得继续小批量测试吗？」，输出可复算结论与完整只读工具调用轨迹（无需 API Key、无需 `pandas`、不接真实店铺或广告后台）。
+
+```bash
+# 1. 可手算美元对照样例（$120 通过 vs $180 暂停）
+python cli.py ad-decision --input tests/fixtures/ad_decision/usd_ad_cost_rise_compare.json
+
+# 2. 复用仓库现有利润工具（TRAVEL-001，固定 CNY）：缺下游成本 -> 暂算「待补成本」
+python cli.py ad-decision --input tests/fixtures/ad_decision/fixture_profit_tool_cny.json
+
+# 3. 成本覆盖完整 CNY 样例 -> 正式「可进入人工试单评审」
+python cli.py ad-decision --input tests/fixtures/ad_decision/fixture_profit_tool_cny_complete.json
+
+# 4. 其它边界演示：币种重标拦截 / 商品合规拦截 / 缺项先停 / 只读工具超时重试 1 次
+python cli.py ad-decision --input tests/fixtures/ad_decision/cny_relabel_usd_blocked.json
+python cli.py ad-decision --input tests/fixtures/ad_decision/compliance_gate_cases.json
+python cli.py ad-decision --input tests/fixtures/ad_decision/missing_fields_case.json
+python cli.py ad-decision --input tests/fixtures/ad_decision/tool_timeout_case.json
+```
+
+常用参数：
+- `--scenario <scenario_id>`：多场景文件仅运行指定场景
+- `--format text|json`：可读文本报告或结构化 JSON 记录（含 `conclusion_type`、`is_provisional`、`trace`）
+- `--output <path>`：将报告保存到本地文件
+- `--request "<text>"`：附带自然语言请求，校验改价/上架/投放/调预算写操作拦截
+- `--simulate-timeout <tool>:<count>`：离线模拟只读工具超时（最多重试 1 次，仍失败转人工复核）
+
+核心门禁规则：
+1. **币种硬锁**：`profit_tool` 路径固定按 `CNY` 核算且不做换汇，拒绝重贴成 `USD` 等币种；`verified_sample` 保留美元样例支持。
+2. **成本覆盖门禁**：尾程、FBA/履约、仓储、退货物流与按单固定费均不默认按 0 补全；已有来源覆盖的不重复扣，明确 `not_applicable` 可跳过，缺失或未确认时即使暂算达标也只能输出「待补成本」。
+3. **合规优先于利润**：`compliance_flag = banned` 直接停止；`review_needed` 或缺失标记必须待人工合规复核，绝不把缺失合规写成已通过。
+4. **只读隔离**：仅暴露 `load_decision_case` / `get_unit_profit` / `evaluate_ad_cost_decision`，不暴露 `create_price_change` / `draft_listing`，`action_executed` 始终为 `false`。
+
 ---
 
 # 2️⃣ Listing 生成 Skill（需要 AI）
@@ -564,7 +598,8 @@ crossborder-ops-copilot/
 │   ├── models.py          数据结构定义
 │   ├── calculator.py      选品评分 + 利润测算  ← 核心
 │   ├── monitor.py         竞品快照比对
-│   └── ingest.py          CSV → SQLite
+│   ├── ingest.py          CSV → SQLite
+│   └── decision_agent/    广告成本上升离线决策 Agent（模拟模型编排 + 确定性门禁）
 ├── adapters/              数据源适配层（外部格式 → 标准格式）
 ├── skills/listing/        Listing 生成三层 Prompt
 ├── mcp_server/            MCP 工具（6 个，含审批分级）
@@ -572,7 +607,7 @@ crossborder-ops-copilot/
 ├── data/                  配置（费率）+ 空模板（products/suppliers）；快照/历史库由使用者准备或本地生成
 │   └── inbox/             本地输入目录（文件由使用者准备）
 ├── reports/               运行在本地生成（仓库未附带）
-└── tests/                 123 个用例（2026-12-13 CI 首跑通过，见 README）
+└── tests/                 178 个用例（含 fixtures/ad_decision/ 离线决策虚构样例）
 ```
 
 ---
