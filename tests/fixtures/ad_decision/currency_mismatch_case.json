@@ -1,0 +1,29 @@
+{
+  "case_id": "MIXED-CNY-USD-BLOCK",
+  "scenario_name": "币种不一致样例：CNY 现有利润工具结果与 USD 广告花费混用（必须中止）",
+  "sku": "TRAVEL-001",
+  "user_request": "用仓库夹具 TRAVEL-001（CNY）与美元广告花费直接计算",
+  "requested_action": "evaluate_small_batch_test",
+  "profit": {
+    "mode": "profit_tool",
+    "products_csv": "tests/fixtures/products.csv",
+    "platform": "tiktok_shop",
+    "market": "US",
+    "scenario": "standard",
+    "use_planned_price": true,
+    "currency": "CNY"
+  },
+  "ad_data": {
+    "ad_spend": 120,
+    "currency": "USD",
+    "attributed_units": 20,
+    "attributed_orders": 20,
+    "units_per_order": 1,
+    "attribution_window": "7天点击归因（每单 1 件）",
+    "data_origin": "本地虚构广告样例文件（故意构造跨币种冲突）"
+  },
+  "threshold": {
+    "min_post_ad_unit_contribution": 4,
+    "currency": "USD"
+  }
+}
