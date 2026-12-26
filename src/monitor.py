@@ -5,6 +5,7 @@
 """
 import csv
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 from typing import List, Dict
 
 
@@ -81,11 +82,22 @@ def coverage_warning(before: Dict[str, dict], after: Dict[str, dict]):
     cb, ca = rank_coverage(before), rank_coverage(after)
     if not cb or not ca:
         return None
-    if cb[1] == ca[1]:
+    if cb == ca:
         return None
     return ("两份快照的榜单覆盖范围不同（前：第 %d-%d 名，后：第 %d-%d 名）。"
-            "范围外的商品会被误判为「新品上榜」，请用相同页数、相同类目的快照对比。"
+            "范围外的商品可能被误判为新品或下架，请用相同排名范围、相同类目的快照对比。"
             % (cb[0], cb[1], ca[0], ca[1]))
+
+
+def _snapshot_number(value) -> Decimal:
+    """CSV 字符串和 SQLite 浮点值都按十进制比较，避免阈值处的舍入误差。"""
+    try:
+        number = Decimal(str(value))
+    except InvalidOperation as exc:
+        raise ValueError("快照数值无效：%s" % value) from exc
+    if not number.is_finite():
+        raise ValueError("快照数值无效：%s" % value)
+    return number
 
 
 def compare_snapshot_dicts(before: Dict[str, dict], after: Dict[str, dict],
@@ -100,14 +112,14 @@ def compare_snapshot_dicts(before: Dict[str, dict], after: Dict[str, dict],
     if restrict_to_common_coverage:
         cb, ca = rank_coverage(before), rank_coverage(after)
         if cb and ca:
-            cutoff = min(cb[1], ca[1])
+            start, end = max(cb[0], ca[0]), min(cb[1], ca[1])
 
             def within(rows):
                 out = {}
                 for k, v in rows.items():
                     raw = v.get("rank")
                     try:
-                        if raw not in (None, "") and int(raw) <= cutoff:
+                        if raw not in (None, "") and start <= int(raw) <= end:
                             out[k] = v
                     except (TypeError, ValueError):
                         continue
@@ -127,15 +139,14 @@ def compare_snapshot_dicts(before: Dict[str, dict], after: Dict[str, dict],
             ))
             continue
 
-        old_price = float(old_row["price"])
-        new_price = float(new_row["price"])
-        if abs(new_price - old_price) > 0.01:
-            pct = (new_price - old_price) / old_price * 100
+        old_price = _snapshot_number(old_row["price"])
+        new_price = _snapshot_number(new_row["price"])
+        if abs(new_price - old_price) > Decimal("0.01"):
+            pct = "原价为零，涨跌幅不适用" if old_price == 0 else f"{(new_price - old_price) / old_price:.1%}"
             changes.append(SnapshotChange(
                 item_id=item_id, platform=new_row["platform"], title=new_row["title"],
                 change_type="price_drop" if new_price < old_price else "price_rise",
-                detail="价格 %.2f -> %.2f（%.1f%%），当前促销：%s"
-                       % (old_price, new_price, pct, new_row.get("promotion", "none")),
+                detail=f"价格 {old_price:.2f} -> {new_price:.2f}（{pct}），当前促销：{new_row.get('promotion', 'none')}",
             ))
         elif old_row.get("promotion") != new_row.get("promotion"):
             changes.append(SnapshotChange(
@@ -144,13 +155,13 @@ def compare_snapshot_dicts(before: Dict[str, dict], after: Dict[str, dict],
                 detail="促销从「%s」变为「%s」，价格未变" % (old_row.get("promotion"), new_row.get("promotion")),
             ))
 
-        old_rating = float(old_row.get("rating", 0) or 0)
-        new_rating = float(new_row.get("rating", 0) or 0)
-        if abs(new_rating - old_rating) >= 0.1:
+        old_rating = _snapshot_number(old_row.get("rating") or 0)
+        new_rating = _snapshot_number(new_row.get("rating") or 0)
+        if abs(new_rating - old_rating) >= Decimal("0.1"):
             changes.append(SnapshotChange(
                 item_id=item_id, platform=new_row["platform"], title=new_row["title"],
                 change_type="rating_change",
-                detail="评分 %.1f -> %.1f" % (old_rating, new_rating),
+                detail=f"评分 {old_rating:.1f} -> {new_rating:.1f}",
             ))
 
     for item_id, old_row in before.items():

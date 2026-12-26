@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from pathlib import Path
 
-from src.monitor import (compare_snapshots, build_daily_digest, rank_coverage,
+from src.monitor import (compare_snapshots, compare_snapshot_dicts, build_daily_digest, rank_coverage,
                         coverage_warning, category_warning, snapshot_categories)
 
 DATA = Path(__file__).parent.parent / "data"
@@ -134,7 +134,6 @@ def test_no_category_field_falls_back_to_coverage_check():
 
 def test_mismatched_pages_do_not_produce_fake_new_listings():
     """这是防护的核心断言：多抓的那一页不应该产生任何 new_listing。"""
-    from src.monitor import compare_snapshot_dicts
     changes = compare_snapshot_dicts(_rows(1, 30), _rows(1, 68))
     fake = [c for c in changes if c.change_type == "new_listing"]
     assert fake == [], "页数不同的快照不应产生 new_listing，实际产生 %d 条" % len(fake)
@@ -142,9 +141,40 @@ def test_mismatched_pages_do_not_produce_fake_new_listings():
 
 def test_real_price_change_still_detected_within_common_range():
     """防护不能把真实变化一起屏蔽掉：共同区间内的降价必须照常识别。"""
-    from src.monitor import compare_snapshot_dicts
     before = _rows(1, 30, price=21.99)
     after = _rows(1, 68, price=17.99)
     changes = compare_snapshot_dicts(before, after)
     drops = [c for c in changes if c.change_type == "price_drop"]
     assert len(drops) == 30, "共同区间内 30 个商品的降价都应被识别，实际 %d" % len(drops)
+
+
+def test_different_start_ranks_only_compare_shared_range():
+    before, after = _rows(1, 30), _rows(11, 30)
+    after["A11"]["price"] = 8
+    warning = coverage_warning(before, after)
+    assert warning and "覆盖范围不同" in warning
+    changes = compare_snapshot_dicts(before, after)
+    assert [(c.item_id, c.change_type) for c in changes] == [("A11", "price_drop")]
+
+
+def test_disjoint_rank_ranges_do_not_report_fake_changes():
+    before, after = _rows(1, 10), _rows(11, 20)
+    assert compare_snapshot_dicts(before, after) == []
+    assert len(compare_snapshot_dicts(before, after, restrict_to_common_coverage=False)) == 20
+
+
+def test_zero_base_price_reports_change_without_percentage():
+    changes = compare_snapshot_dicts(_rows(1, 1, "0.00"), _rows(1, 1, "5.00"))
+    assert [c.change_type for c in changes] == ["price_rise"]
+    assert "0.00 -> 5.00" in changes[0].detail
+    assert "%" not in changes[0].detail
+
+
+def test_thresholds_are_decimal_for_csv_and_database_values():
+    # 价格变化须大于 0.01，评分变化达到 0.1 即应计入。
+    for number in (str, float):
+        before, after = _rows(1, 1, number("9.95")), _rows(1, 1, number("9.96"))
+        before["A1"]["rating"] = number("4.5")
+        after["A1"]["rating"] = number("4.6")
+        changes = compare_snapshot_dicts(before, after)
+        assert [c.change_type for c in changes] == ["rating_change"]
