@@ -8,6 +8,8 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .monitor import index_snapshot
+
 REQUIRED_COLUMNS = {"platform", "item_id", "title", "price", "rating", "review_count", "promotion", "url"}
 
 SCHEMA = """
@@ -73,7 +75,7 @@ def load_snapshot_from_db(db_path: str, snapshot_date: str) -> dict:
             "FROM competitor_snapshots WHERE snapshot_date = ?",
             (snapshot_date,),
         )
-        return {row["item_id"]: dict(row) for row in cur.fetchall()}
+        return index_snapshot(dict(row) for row in cur)
     finally:
         conn.close()
 

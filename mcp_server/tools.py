@@ -40,6 +40,11 @@ def get_competitor_snapshot(item_id: str, snapshot_date: str) -> dict:
     """读取某个竞品在某个快照日期的标准化记录。审批级别：只读。"""
     snapshot = load_snapshot_from_db(DB_PATH, snapshot_date)
     if item_id not in snapshot:
+        platforms = sorted(row["platform"] for row in snapshot.values() if row["item_id"] == item_id)
+        if platforms:
+            return {"found": False, "ambiguous": True, "item_id": item_id,
+                    "snapshot_date": snapshot_date, "platforms": platforms,
+                    "error": "该编号在多个平台出现，无法唯一匹配。请按平台核对原始快照。"}
         return {"found": False, "item_id": item_id, "snapshot_date": snapshot_date,
                 "available_dates": query_snapshot_dates(DB_PATH)}
     row = dict(snapshot[item_id])

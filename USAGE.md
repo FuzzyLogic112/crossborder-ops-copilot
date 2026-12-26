@@ -195,6 +195,8 @@ python cli.py ingest --input data/competitors_2026-09-10.csv --snapshot-date 202
 输入 CSV 须使用者自行准备或在本机生成（仓库未附带）。写入本地 SQLite（`data/history.db`，本地生成、仓库未附带）。主键是 `(日期, 平台, 商品ID)` 三列联合，
 **同一天重复导入是覆盖而不是叠加**，方便纠错重跑。
 
+比对时按平台和商品 ID 一起匹配。同日多个平台使用同一编号时，`get_competitor_snapshot` 会返回 `found=false`、`ambiguous=true` 和平台列表 `platforms`，请按平台核对原始快照。
+
 ## 1.5 接入你自己的数据
 
 ### 商品清单：`data/products.csv`
