@@ -163,6 +163,15 @@ def test_disjoint_rank_ranges_do_not_report_fake_changes():
     assert len(compare_snapshot_dicts(before, after, restrict_to_common_coverage=False)) == 20
 
 
+def test_id_reused_on_another_platform_is_not_a_price_change():
+    before, after = _rows(1, 1, 10), _rows(1, 1, 8)
+    after["A1"]["platform"] = "tiktok_shop"
+    changes = compare_snapshot_dicts(before, after)
+    assert {(c.platform, c.item_id, c.change_type) for c in changes} == {
+        ("amazon", "A1", "delisted"), ("tiktok_shop", "A1", "new_listing"),
+    }
+
+
 def test_zero_base_price_reports_change_without_percentage():
     changes = compare_snapshot_dicts(_rows(1, 1, "0.00"), _rows(1, 1, "5.00"))
     assert [c.change_type for c in changes] == ["price_rise"]

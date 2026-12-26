@@ -36,6 +36,18 @@ def test_get_competitor_snapshot_not_found_lists_available_dates():
     assert "2026-09-10" in result["available_dates"]
 
 
+def test_get_competitor_snapshot_reports_ambiguous_platform(tmp_path, isolated_db):
+    extra = tmp_path / "extra.csv"
+    extra.write_text("platform,item_id,title,price,rating,review_count,promotion,url\n"
+                     "amazon,TT-8841,Cup,5,4,1,none,x\n", encoding="utf-8")
+    ingest_csv(str(extra), "2026-09-10", isolated_db)
+    result = t.get_competitor_snapshot("TT-8841", "2026-09-10")
+    assert result["found"] is False and result["ambiguous"] is True
+    assert result["platforms"] == ["amazon", "tiktok_shop"]
+    assert "多个平台" in result["error"]
+    assert "price" not in result
+
+
 def test_score_product_tool_returns_breakdown(viable_sku):
     result = t.score_product_tool(viable_sku)
     assert result["sku"] == viable_sku
