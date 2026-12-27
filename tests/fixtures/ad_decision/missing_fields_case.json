@@ -1,0 +1,27 @@
+{
+  "case_id": "DEMO-USD-001-MISSING-DATA",
+  "scenario_name": "缺资料样例：缺少广告花费与已核定广告前贡献利润（缺项先停，不默认为 0）",
+  "sku": "DEMO-USD-001",
+  "product_name": "虚构旅行收纳袋（美元样例）",
+  "currency": "USD",
+  "user_request": "请评估当前广告成本下是否值得继续小批量测试",
+  "requested_action": "evaluate_small_batch_test",
+  "profit": {
+    "mode": "verified_sample",
+    "pre_ad_unit_contribution_profit": null,
+    "currency": "USD"
+  },
+  "ad_data": {
+    "ad_spend": null,
+    "currency": "USD",
+    "attributed_units": 20,
+    "attributed_orders": 20,
+    "units_per_order": 1,
+    "attribution_window": "7天点击归因（每单 1 件）",
+    "data_origin": "本地虚构广告样例文件（缺失关键金额字段）"
+  },
+  "threshold": {
+    "min_post_ad_unit_contribution": 4,
+    "currency": "USD"
+  }
+}

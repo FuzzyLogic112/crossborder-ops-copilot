@@ -1,0 +1,33 @@
+{
+  "case_id": "DEMO-USD-001-TOOL-TIMEOUT",
+  "scenario_name": "只读工具超时样例：get_unit_profit 连续超时（重试 1 次仍失败 -> 提示人工复核）",
+  "sku": "DEMO-USD-001",
+  "product_name": "虚构旅行收纳袋（美元样例）",
+  "currency": "USD",
+  "user_request": "同一款商品的广告成本上升后，还值得继续小批量测试吗？",
+  "requested_action": "evaluate_small_batch_test",
+  "profit": {
+    "mode": "verified_sample",
+    "pre_ad_unit_contribution_profit": 12,
+    "currency": "USD",
+    "source_note": "虚构样例给定值（已核定广告前单件贡献利润 $12），不是已有利润工具算出的全成本"
+  },
+  "ad_data": {
+    "ad_spend": 120,
+    "currency": "USD",
+    "attributed_units": 20,
+    "attributed_orders": 20,
+    "units_per_order": 1,
+    "attribution_window": "7天点击归因（每单 1 件）",
+    "data_origin": "本地虚构广告样例文件"
+  },
+  "threshold": {
+    "min_post_ad_unit_contribution": 4,
+    "currency": "USD"
+  },
+  "fault_injection": {
+    "simulate_timeouts": {
+      "get_unit_profit": 2
+    }
+  }
+}

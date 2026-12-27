@@ -1,0 +1,54 @@
+{
+  "case_id": "FIXTURE-TRAVEL-001-CNY-COMPLETE",
+  "title": "复用仓库现有 calculate_unit_profit_tool 链路（成本覆盖完整 -> 正式结论）",
+  "sku": "TRAVEL-001",
+  "currency": "CNY",
+  "user_request": "补齐下游成本并确认不适用项后，TRAVEL-001 是否可进入人工试单评审？",
+  "requested_action": "evaluate_small_batch_test",
+  "profit": {
+    "mode": "profit_tool",
+    "products_csv": "tests/fixtures/products.csv",
+    "platform": "tiktok_shop",
+    "market": "US",
+    "scenario": "standard",
+    "use_planned_price": true,
+    "currency": "CNY"
+  },
+  "ad_data": {
+    "currency": "CNY",
+    "attributed_units": 20,
+    "attributed_orders": 20,
+    "units_per_order": 1,
+    "attribution_window": "7天点击归因（同一归因口径，每单 1 件，人民币测试口径）",
+    "data_origin": "本地虚构人民币广告样例文件（未接入真实广告平台）"
+  },
+  "threshold": {
+    "min_post_ad_unit_contribution": 15,
+    "currency": "CNY"
+  },
+  "cost_coverage": {
+    "fixed_fee_per_order": "not_applicable"
+  },
+  "extra_costs": {
+    "last_mile_fee": {"amount": 3.0, "currency": "CNY"},
+    "fba_fee": {"amount": 2.0, "currency": "CNY"},
+    "storage_fee": {"amount": 0.5, "currency": "CNY"},
+    "return_logistics_fee": {"amount": 0.5, "currency": "CNY"}
+  },
+  "scenarios": [
+    {
+      "scenario_id": "cny_complete_pass",
+      "scenario_name": "成本完整场景 A：广告花费 ¥80（¥25.64 - ¥6.00 - ¥4.00 = ¥15.64 >= ¥15）",
+      "ad_data": {
+        "ad_spend": 80
+      }
+    },
+    {
+      "scenario_id": "cny_complete_pause",
+      "scenario_name": "成本完整场景 B：广告花费 ¥160（¥25.64 - ¥6.00 - ¥8.00 = ¥11.64 < ¥15）",
+      "ad_data": {
+        "ad_spend": 160
+      }
+    }
+  ]
+}

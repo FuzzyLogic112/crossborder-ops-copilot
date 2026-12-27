@@ -1,0 +1,45 @@
+{
+  "case_id": "FIXTURE-TRAVEL-001-CNY",
+  "title": "复用仓库现有 calculate_unit_profit_tool 链路（缺下游成本 -> 仅输出暂算/待补成本）",
+  "sku": "TRAVEL-001",
+  "currency": "CNY",
+  "user_request": "复用仓库现有利润工具测算 TRAVEL-001，广告成本上升后是否值得继续小批量测试？",
+  "requested_action": "evaluate_small_batch_test",
+  "profit": {
+    "mode": "profit_tool",
+    "products_csv": "tests/fixtures/products.csv",
+    "platform": "tiktok_shop",
+    "market": "US",
+    "scenario": "standard",
+    "use_planned_price": true,
+    "currency": "CNY"
+  },
+  "ad_data": {
+    "currency": "CNY",
+    "attributed_units": 20,
+    "attributed_orders": 20,
+    "units_per_order": 1,
+    "attribution_window": "7天点击归因（同一归因口径，每单 1 件，人民币测试口径）",
+    "data_origin": "本地虚构人民币广告样例文件（未接入真实广告平台）"
+  },
+  "threshold": {
+    "min_post_ad_unit_contribution": 15,
+    "currency": "CNY"
+  },
+  "scenarios": [
+    {
+      "scenario_id": "cny_spend_200_pass",
+      "scenario_name": "仓库夹具场景 A（缺下游成本）：广告花费 ¥200（暂算广告后贡献 ¥15.64 >= ¥15 -> 待补成本）",
+      "ad_data": {
+        "ad_spend": 200
+      }
+    },
+    {
+      "scenario_id": "cny_spend_300_pause",
+      "scenario_name": "仓库夹具场景 B（缺下游成本）：广告花费 ¥300（暂算广告后贡献 ¥10.64 < ¥15 -> 暂停并复核）",
+      "ad_data": {
+        "ad_spend": 300
+      }
+    }
+  ]
+}

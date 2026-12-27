@@ -10,12 +10,11 @@ import os
 import sys
 from pathlib import Path
 
-import pandas as pd
-
 sys.path.insert(0, str(Path(__file__).parent))
 from src.calculator import load_products, load_yaml, score_all, calculate_unit_profit
 from src.monitor import compare_snapshots, build_daily_digest
 from src.ingest import ingest_csv, query_snapshot_dates
+from src.decision_agent.cli import run_cli_args as run_ad_decision_cli
 
 BASE = Path(__file__).parent
 DATA = BASE / "data"
@@ -43,6 +42,8 @@ def cmd_ingest(args):
 
 
 def cmd_score_products(args):
+    import pandas as pd
+
     products = load_products(args.input)
     platform_cfg = load_yaml(str(DATA / "platforms.yaml"))
     logistics_cfg = load_yaml(str(DATA / "logistics_rates.yaml"))
@@ -119,6 +120,12 @@ def cmd_monitor(args):
         print("\n已保存到：%s" % args.output)
 
 
+def cmd_ad_decision(args):
+    code = run_ad_decision_cli(args)
+    if code != 0:
+        sys.exit(code)
+
+
 def main():
     parser = argparse.ArgumentParser(prog="cbops", description="跨境电商运营智能副驾驶 CLI")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -160,6 +167,23 @@ def main():
     p3.add_argument("--to", dest="to_snap", required=True)
     p3.add_argument("--output", default=None)
     p3.set_defaults(func=cmd_monitor)
+
+    p4 = sub.add_parser(
+        "ad-decision",
+        help="跨境运营决策 Agent（离线 MVP · 模拟模型编排）：评估广告成本上升后是否值得继续小批量测试",
+    )
+    p4.add_argument("--input", required=True, help="本地虚构样例 JSON 文件路径")
+    p4.add_argument("--scenario", default=None, help="多场景文件时指定运行的 scenario_id")
+    p4.add_argument("--format", choices=["text", "json"], default="text", help="输出格式（text/json）")
+    p4.add_argument("--output", default=None, help="可选：保存输出与执行记录到本地文件")
+    p4.add_argument("--request", default=None, help="可选：自然语言请求（用于校验写操作拦截）")
+    p4.add_argument(
+        "--simulate-timeout",
+        action="append",
+        default=None,
+        help="可选（离线测试）：模拟只读工具超时，如 get_unit_profit:2",
+    )
+    p4.set_defaults(func=cmd_ad_decision)
 
     args = parser.parse_args()
     args.func(args)

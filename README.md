@@ -8,13 +8,36 @@
 
 ## 项目范围
 
-跨境电商运营决策支持工具。输入候选商品与竞品快照 CSV，输出六维度选品评分、贡献利润测算、快照变化日报和 Listing 策略草稿；CLI、MCP Server 与本地面板共用同一套逻辑。核心评分、利润、比对、报告与 MCP 命令设计为离线运行，无需账号和 API Key；只有前置采集公开榜单时需要联网。
+跨境电商运营决策支持工具。输入候选商品与竞品快照 CSV，输出六维度选品评分、贡献利润测算、广告成本上升小批量试单决策（离线 MVP）、快照变化日报和 Listing 策略草稿；CLI、MCP Server 与本地面板共用同一套逻辑。核心评分、利润、决策 Agent、比对、报告与 MCP 命令设计为离线运行，无需账号和 API Key；只有前置采集公开榜单时需要联网。
 
 这是个人项目，不是店铺运营系统。本项目不接入真实店铺，不自动改价、上架、投放广告或发送消息，也不代表真实 GMV、店铺业绩或投放结果。所有平台动作都须人工审核后手动执行。
 
 **AI 辅助披露：本项目代码由 Codex / Claude Code 等 AI 编码工具辅助生成；需求拆解、数据结构与业务逻辑设计由作者完成，作者负责测试与验收。**
 
-**数据分类：**平台佣金与支付费率来自第三方整理的公开费率页，来源链接按平台分组写在 `data/platforms.yaml` 文件头注释中，检索日期为 2026-09-10 与 2026-09-12；这不是逐字段核对过的官方费率，权威口径以各平台官方后台为准。退货率是估算值，头程物流费率是估算占位值。仓库当前不附带 `data/real/`、竞品快照 CSV 或历史快照数据库，`data/products.csv` 与 `data/suppliers.csv` 只有表头、是空模板；下文带日期的竞品文件和 SKU 都是使用者自行准备或在本机生成后的输入示例，不应理解为仓库内现成的真实或虚构数据集。详见 [`USAGE.md` 的「数据可靠性分级」](USAGE.md#数据可靠性分级)。
+**数据分类：**平台佣金与支付费率来自第三方整理的公开费率页，来源链接按平台分组写在 `data/platforms.yaml` 文件头注释中，检索日期为 2026-09-10 与 2026-09-12；这不是逐字段核对过的官方费率，权威口径以各平台官方后台为准。退货率是估算值，头程物流费率是估算占位值。仓库当前不附带 `data/real/`、竞品快照 CSV 或历史快照数据库，`data/products.csv` 与 `data/suppliers.csv` 只有表头、是空模板；下文带日期的竞品文件和 SKU 都是使用者自行准备或在本机生成后的输入示例，不应理解为仓库内现成的真实或虚构数据集。`tests/fixtures/` 下仅存放供自动化测试与离线决策 CLI 复现使用的虚构样例夹具。详见 [`USAGE.md` 的「数据可靠性分级」](USAGE.md#数据可靠性分级)。
+
+## 广告成本决策 Agent（离线 MVP）
+
+聚焦单一运营问题：**同一款商品的广告成本上升后，还值得继续小批量测试吗？**
+
+![广告成本上升离线决策 Agent 运行效果](ad_decision_demo.png)
+
+```bash
+# 直接运行内置虚构美元样例（无需 API Key，不依赖 pandas）
+python cli.py ad-decision --input tests/fixtures/ad_decision/usd_ad_cost_rise_compare.json
+```
+
+| 虚构样例（`tests/fixtures/ad_decision/`） | 口径与核心计算 | 结论性质 | 最终建议 |
+|---|---|---|---|
+| `usd_ad_cost_rise_compare.json`（$120） | 广告前 $12 − 单件广告 $6（$120/20）= $6 ≥ $4 | 正式结论 | `可进入人工试单评审` |
+| `usd_ad_cost_rise_compare.json`（$180） | 广告前 $12 − 单件广告 $9（$180/20）= $3 < $4 | 正式结论 | `暂停并复核` |
+| `fixture_profit_tool_cny.json`（¥200） | 复用 `calculate_unit_profit_tool` 得 ¥25.64，缺 5 项下游成本 | 暂算结论 | `待补成本`（绝不默认按 0 放行） |
+| `fixture_profit_tool_cny_complete.json`（¥80） | 补齐适用下游成本 ¥6 + 确认按单固定费不适用 → ¥15.64 ≥ ¥15 | 正式结论 | `可进入人工试单评审` |
+| `compliance_gate_cases.json` | 利润达标但商品为 `banned` / `review_needed` | 正式 / 暂算 | `停止` / `待人工合规复核` |
+| `cny_relabel_usd_blocked.json` | 把固定 CNY 的 `TRAVEL-001` 夹具重标 USD | 已中止 | `币种不一致` 拦截 |
+
+- **离线编排声明**：输出明确标注「模拟模型编排」，使用本地确定性适配器选择只读工具，全部数值核算、币种核对、成本覆盖与合规门禁由本地 Python 代码执行；**离线回放不代表真实在线大模型 Agent 已验证**。
+- **权限与安全边界**：仅向 Agent 暴露 3 个只读工具（`load_decision_case` / `get_unit_profit` / `evaluate_ad_cost_decision`），**不暴露** `create_price_change` 与 `draft_listing`；缺失字段先停、归因销量为 0 不除零、只读工具临时超时最多重试 1 次、任何改价/上架/投放/调预算请求一律拒绝（`action_executed = false`）。详细用法见 [`USAGE.md` 第 1.6 节](USAGE.md#16-广告成本上升决策-agent离线-mvp--模拟模型编排)。
 
 ## 文档
 
@@ -86,6 +109,10 @@ python cli.py ingest --input data/real/competitors_real.csv --snapshot-date 2026
 # 手动触发的日常工作流：导入 -> 比对 -> 评分摘要 -> 落盘报告
 python automation/daily_workflow.py --input data/competitors_2026-09-11.csv --date 2026-09-11 --prev-date 2026-09-10
 
+# 广告成本上升小批量试单决策 Agent（离线 MVP · 模拟模型编排，开箱可跑内置虚构夹具）
+python cli.py ad-decision --input tests/fixtures/ad_decision/usd_ad_cost_rise_compare.json
+python cli.py ad-decision --input tests/fixtures/ad_decision/fixture_profit_tool_cny.json --format json
+
 # 本地 MCP Server（stdio）
 python mcp_server/server.py
 
@@ -93,7 +120,9 @@ python mcp_server/server.py
 python -m pytest -q
 ```
 
-测试验证（2026-12-13）：`tests/` 下 10 个 `test_*.py` 文件；本地 Linux、Python 3.12.3 收集 123 个用例，123 passed（0 failed / skipped / errors），[GitHub Actions 首跑 Tests #1](https://github.com/FuzzyLogic112/crossborder-ops-copilot/actions/runs/49069531489) 亦为 123 passed in 2.23s。CI 在 push 到 `main` 或提交 pull request 时，于 Ubuntu、Python 3.12 下从仓库根目录运行 `python -m pytest -q`；上述为该日期的验证结果，后续状态以 Actions 为准。
+测试验证：
+- 2026-12-13（`main` 基线）：`tests/` 下 10 个 `test_*.py` 文件，123 passed（[GitHub Actions Tests #1](https://github.com/FuzzyLogic112/crossborder-ops-copilot/actions/runs/49069531489)）。
+- 2026-12-19（离线决策 Agent MVP）：新增 `tests/test_decision_agent.py`（55 个回归用例），共 11 个 `test_*.py` 文件、**178 passed**（0 failed / skipped / errors），已于 Ubuntu / Python 3.12 GitHub Actions 验证通过；后续状态以 Actions 为准。
 
 ## MCP 工具
 
@@ -114,12 +143,12 @@ Agent 编排规则见 `mcp_server/agent_policy.md`：报告数字必须来自工
 ```text
 crossborder-ops-copilot/
   data/              平台与物流费率等配置、输入目录；快照与数据库由使用者在本机准备或生成
-  src/               评分器、利润计算器、竞品监控、数据导入
+  src/               评分器、利润计算器、竞品监控、数据导入与离线决策 Agent（src/decision_agent/）
   adapters/          数据源适配层（amzrank -> 标准竞品快照格式）
   skills/            4 个运营 SOP
   （reports/ 等输出目录由运行生成，仓库当前不附带）
-  tests/             计算、淘汰、导入、MCP、适配层、标题解析、空环境等测试
-  cli.py             命令行入口
+  tests/             178 个用例（含 tests/fixtures/ad_decision/ 离线决策虚构夹具）
+  cli.py             命令行入口（含 ad-decision 子命令）
 ```
 
 ## 评分与利润模型
